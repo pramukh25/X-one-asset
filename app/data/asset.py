@@ -122,6 +122,47 @@ class AssetDataLayer:
         )
         return {"deleted": True}
     
+    async def update_asset(self, asset_data: Dict[str, Any]):
+        param_names = [
+            'p_employee_code', 'p_asset_type', 'p_serial_number', 'p_username', 'p_date_of_issue', 'p_location',
+            'p_designation', 'p_division', 'p_department', 'p_mobile_number', 'p_mail_id', 'p_old_asset_id',
+            'p_new_asset_id', 'p_purchase_date', 'p_model_number', 'p_configuration', 'p_reporting_to',
+            'p_divisional_head', 'p_warranty_start', 'p_warranty_end'
+        ]
+        parameters = {name: None for name in param_names}
+        mapping = {
+            'employeeCode': 'p_employee_code',
+            'assetType': 'p_asset_type',
+            'serialNumber': 'p_serial_number',
+            'username': 'p_username',
+            'dateOfIssue': 'p_date_of_issue',
+            'location': 'p_location',
+            'designation': 'p_designation',
+            'division': 'p_division',
+            'department': 'p_department',
+            'mobileNumber': 'p_mobile_number',
+            'mailId': 'p_mail_id',
+            'oldAssetId': 'p_old_asset_id',
+            'newAssetId': 'p_new_asset_id',
+            'purchaseDate': 'p_purchase_date',
+            'modelNumber': 'p_model_number',
+            'configuration': 'p_configuration',
+            'reportingTo': 'p_reporting_to',
+            'divisionalHead': 'p_divisional_head',
+            'warrantyStart': 'p_warranty_start',
+            'warrantyEnd': 'p_warranty_end'
+        }
+        for k, v in asset_data.items():
+            if k in mapping:
+                parameters[mapping[k]] = v
+        await execute_stored_procedure(
+            self.db,
+            procedure_name=self.sp_mapping["update_asset"],
+            parameters=parameters,
+            fetch_all=False
+        )
+        return {"updated": True}
+    
     def _camel_to_snake(self, camel_str: str) -> str:
         """Convert camelCase to snake_case."""
         import re

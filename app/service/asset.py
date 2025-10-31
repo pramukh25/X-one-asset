@@ -4,6 +4,7 @@ from app.data.asset import AssetDataLayer
 from app.models.asset import AssetRead, AssetFilter
 from app.models.asset import AssetCreate
 from app.models.asset import AssetDelete
+from app.models.asset import AssetUpdate
 
 
 logger = logging.getLogger(__name__)
@@ -50,6 +51,11 @@ class AssetService:
     async def delete_asset(self, asset: AssetDelete):
         asset_dict = asset.dict()
         result = await self.asset_data_layer.delete_asset(asset_dict)
+        return result
+    
+    async def update_asset(self, asset: AssetUpdate):
+        asset_dict = asset.dict(exclude_unset=True)
+        result = await self.asset_data_layer.update_asset(asset_dict)
         return result
 
     

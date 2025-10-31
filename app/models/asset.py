@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Optional
 from pydantic import BaseModel, Field, EmailStr
-from pydantic import BaseModel
+
 
 
 class AssetBase(BaseModel):
@@ -91,3 +91,25 @@ class AssetCreate(BaseModel):
 class AssetDelete(BaseModel):
     employeeCode: str
     assetType: str
+
+class AssetUpdate(BaseModel):
+    employeeCode: str
+    assetType: str
+    serialNumber: Optional[str] = None
+    username: Optional[str] = None
+    dateOfIssue: Optional[str] = None
+    location: Optional[str] = None
+    designation: Optional[str] = None
+    division: Optional[str] = None
+    department: Optional[str] = None
+    mobileNumber: Optional[str] = None
+    mailId: Optional[str] = None
+    oldAssetId: Optional[str] = None
+    newAssetId: Optional[str] = None
+    purchaseDate: Optional[str] = None
+    modelNumber: Optional[str] = None
+    configuration: Optional[str] = None
+    reportingTo: Optional[str] = None
+    divisionalHead: Optional[str] = None
+    warrantyStart: Optional[str] = None
+    warrantyEnd: Optional[str] = None

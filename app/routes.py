@@ -6,6 +6,7 @@ from app.utils.helpers import get_db_connection
 from contextlib import asynccontextmanager
 from app.models.asset import AssetCreate
 from app.models.asset import AssetDelete
+from app.models.asset import AssetUpdate
 
 router = APIRouter()
 
@@ -44,3 +45,10 @@ async def delete_asset(
     controller: AssetController = Depends(get_controller(AssetController))
 ):
     return await controller.delete_asset(asset)
+
+@router.put("/asset/update", tags=["Assets"])
+async def update_asset(
+    asset: AssetUpdate,
+    controller: AssetController = Depends(get_controller(AssetController))
+):
+    return await controller.update_asset(asset)

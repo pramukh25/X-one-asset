@@ -6,6 +6,7 @@ from app.models.asset import AssetRead, AssetFilter, AssetResponse, AssetErrorRe
 from app.utils.helpers import api_response
 from app.models.asset import AssetCreate
 from app.models.asset import AssetDelete
+from app.models.asset import AssetUpdate
 
 logger = logging.getLogger(__name__)
 
@@ -104,6 +105,27 @@ class AssetController:
                 detail=api_response(
                     success=False,
                     message="Internal server error occurred while deleting asset",
+                    error={"code": "INTERNAL_ERROR"},
+                    status_code=500
+                )
+            )
+        
+    async def update_asset(self, asset: AssetUpdate):
+        try:
+            result = await self.asset_service.update_asset(asset)
+            return api_response(
+                success=True,
+                message="Asset updated successfully",
+                data=asset.dict(exclude_unset=True),
+                status_code=200
+            )
+        except Exception as e:
+            logger.error(f"Error in update_asset: {str(e)}")
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=api_response(
+                    success=False,
+                    message="Internal server error occurred while updating asset",
                     error={"code": "INTERNAL_ERROR"},
                     status_code=500
                 )
