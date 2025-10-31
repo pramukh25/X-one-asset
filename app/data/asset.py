@@ -109,6 +109,19 @@ class AssetDataLayer:
         )
         return {"created": True}
     
+    async def delete_asset(self, asset_data: Dict[str, Any]):
+        parameters = {
+            "p_employee_code": asset_data["employeeCode"],
+            "p_asset_type": asset_data["assetType"]
+        }
+        await execute_stored_procedure(
+            self.db,
+            procedure_name=self.sp_mapping["delete_asset"],
+            parameters=parameters,
+            fetch_all=False
+        )
+        return {"deleted": True}
+    
     def _camel_to_snake(self, camel_str: str) -> str:
         """Convert camelCase to snake_case."""
         import re

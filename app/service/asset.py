@@ -3,6 +3,7 @@ from typing import List, Optional, Dict, Any
 from app.data.asset import AssetDataLayer
 from app.models.asset import AssetRead, AssetFilter
 from app.models.asset import AssetCreate
+from app.models.asset import AssetDelete
 
 
 logger = logging.getLogger(__name__)
@@ -40,9 +41,15 @@ class AssetService:
         except Exception as e:
             logger.error(f"Error in asset service: {str(e)}")
             raise
+
     async def create_asset(self, asset: AssetCreate):
         asset_dict = asset.dict(exclude_unset=True)
         result = await self.asset_data_layer.create_asset(asset_dict)
+        return result
+    
+    async def delete_asset(self, asset: AssetDelete):
+        asset_dict = asset.dict()
+        result = await self.asset_data_layer.delete_asset(asset_dict)
         return result
 
     
