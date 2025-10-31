@@ -4,6 +4,7 @@ from typing import List, Union
 from app.service.asset import AssetService
 from app.models.asset import AssetRead, AssetFilter, AssetResponse, AssetErrorResponse
 from app.utils.helpers import api_response
+from app.models.asset import AssetCreate
 
 logger = logging.getLogger(__name__)
 
@@ -60,6 +61,27 @@ class AssetController:
                 detail=api_response(
                     success=False,
                     message="Internal server error occurred while retrieving assets",
+                    error={"code": "INTERNAL_ERROR"},
+                    status_code=500
+                )
+            )
+    
+    async def create_asset(self, asset: AssetCreate):
+        try:
+            await self.asset_service.create_asset(asset)
+            return api_response(
+                success=True,
+                message="Asset created successfully",
+                data=asset.dict(exclude_unset=True),
+                status_code=200
+            )
+        except Exception as e:
+            logger.error(f"Error in create_asset: {str(e)}")
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=api_response(
+                    success=False,
+                    message="Internal server error occurred while creating asset",
                     error={"code": "INTERNAL_ERROR"},
                     status_code=500
                 )

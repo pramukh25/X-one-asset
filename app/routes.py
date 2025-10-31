@@ -4,11 +4,12 @@ from app.controller.asset import AssetController
 from app.models.asset import AssetFilter, AssetResponse
 from app.utils.helpers import get_db_connection
 from contextlib import asynccontextmanager
+from app.models.asset import AssetCreate
 
 router = APIRouter()
 
 def include_routes(app: FastAPI):
-    app.include_router(router, prefix="/api/v1")
+    app.include_router(router, prefix="/api/v1/itsm")
     @app.get("/health")
     async def health_check():
         return {"status": "healthy"}
@@ -28,3 +29,10 @@ async def get_assets(
     controller: AssetController = Depends(get_controller(AssetController))
 ):
     return await controller.get_assets(filters=filters)
+
+@router.post("/asset/create", tags=["Assets"])
+async def create_asset(
+    asset: AssetCreate,
+    controller: AssetController = Depends(get_controller(AssetController))
+):
+    return await controller.create_asset(asset)

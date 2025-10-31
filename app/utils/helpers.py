@@ -1,15 +1,3 @@
-
-def interpolate_query(query: str, params: list) -> str:
-    result = query
-    for val in params:
-        if val is None:
-            result = result.replace('%s', 'NULL', 1)
-        elif isinstance(val, str):
-            result = result.replace('%s', f"'{val}'", 1)
-        else:
-            result = result.replace('%s', str(val), 1)
-    return result
-
 import asyncio
 import aiomysql
 from datetime import datetime
@@ -116,6 +104,18 @@ async def execute_stored_procedure(
         raise
     finally:
         await cursor.close()
+
+
+def interpolate_query(query: str, params: list) -> str:
+    result = query
+    for val in params:
+        if val is None:
+            result = result.replace('%s', 'NULL', 1)
+        elif isinstance(val, str):
+            result = result.replace('%s', f"'{val}'", 1)
+        else:
+            result = result.replace('%s', str(val), 1)
+    return result
 
 
 def api_response(
