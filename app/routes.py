@@ -1,0 +1,30 @@
+from fastapi import APIRouter, Depends, FastAPI
+from typing import Optional
+from app.controller.asset import AssetController
+from app.models.asset import AssetFilter, AssetResponse
+from app.utils.helpers import get_db_connection
+from contextlib import asynccontextmanager
+
+router = APIRouter()
+
+def include_routes(app: FastAPI):
+    app.include_router(router, prefix="/api/v1")
+    @app.get("/health")
+    async def health_check():
+        return {"status": "healthy"}
+
+async def get_db():
+    async with get_db_connection() as connection:
+        yield connection
+
+def get_controller(controller_class):
+    async def _get_controller(db=Depends(get_db)):
+        return controller_class(db)
+    return _get_controller
+
+@router.post("/asset", tags=["Assets"])
+async def get_assets(
+    filters: Optional[AssetFilter] = None,
+    controller: AssetController = Depends(get_controller(AssetController))
+):
+    return await controller.get_assets(filters=filters)

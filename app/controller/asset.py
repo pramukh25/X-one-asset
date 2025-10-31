@@ -1,0 +1,66 @@
+import logging
+from fastapi import HTTPException, status
+from typing import List, Union
+from app.service.asset import AssetService
+from app.models.asset import AssetRead, AssetFilter, AssetResponse, AssetErrorResponse
+from app.utils.helpers import api_response
+
+logger = logging.getLogger(__name__)
+
+
+class AssetController:
+    def __init__(self, db):
+        self.db = db
+        self.asset_service = AssetService(db)
+    
+    async def get_assets(
+        self, 
+        filters: AssetFilter = None
+    ) -> Union[AssetResponse, AssetErrorResponse]:
+    
+        try:
+            logger.info(f"Getting assets with filters: {filters}")
+            assets = await self.asset_service.get_assets(filters=filters)
+            
+            if not filters:
+                message = "All assets retrieved successfully"
+            elif filters.employeeCode:
+                message = f"Assets retrieved for employee code: {filters.employeeCode}"
+            elif any(getattr(filters, field) for field in filters.__fields__ if hasattr(filters, field)):
+                active_filters = [field for field in filters.__fields__ 
+                                if hasattr(filters, field) and getattr(filters, field)]
+                message = f"Assets retrieved with filters: {', '.join(active_filters)}"
+            else:
+                message = "All assets retrieved successfully"
+            
+            logger.info(f"Successfully retrieved {len(assets)} assets")
+            return api_response(
+                success=True,
+                message=message,
+                data=assets,
+                status_code=200
+            )
+            
+        except ValueError as e:
+            logger.error(f"Validation error in asset controller: {str(e)}")
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=api_response(
+                    success=False,
+                    message="Validation error",
+                    error={"code": "VALIDATION_ERROR"},
+                    status_code=400
+                )
+            )
+            
+        except Exception as e:
+            logger.error(f"Error in asset controller: {str(e)}")
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=api_response(
+                    success=False,
+                    message="Internal server error occurred while retrieving assets",
+                    error={"code": "INTERNAL_ERROR"},
+                    status_code=500
+                )
+            )

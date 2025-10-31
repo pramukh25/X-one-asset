@@ -1,0 +1,66 @@
+from datetime import datetime
+from typing import Optional
+from pydantic import BaseModel, Field, EmailStr
+
+
+class AssetBase(BaseModel):
+    """Base asset model with common fields in camelCase."""
+    employeeCode: Optional[str] = Field(None, description="Employee code")
+    serialNumber: Optional[str] = Field(None, description="Serial number of the asset")
+    username: Optional[str] = Field(None, description="Username of the employee")
+    dateOfIssue: Optional[str] = Field(None, description="Date when asset was issued")
+    location: Optional[str] = Field(None, description="Location of the asset")
+    designation: Optional[str] = Field(None, description="Employee designation")
+    division: Optional[str] = Field(None, description="Employee division")
+    department: Optional[str] = Field(None, description="Employee department")
+    mobileNumber: Optional[str] = Field(None, description="Employee mobile number")
+    mailId: Optional[str] = Field(None, description="Employee email ID")
+    assetType: Optional[str] = Field(None, description="Type of asset")
+    oldAssetId: Optional[str] = Field(None, description="Old asset ID")
+    newAssetId: Optional[str] = Field(None, description="New asset ID")
+    purchaseDate: Optional[str] = Field(None, description="Date of purchase")
+    modelNumber: Optional[str] = Field(None, description="Model number of the asset")
+    configuration: Optional[str] = Field(None, description="Asset configuration details")
+    reportingTo: Optional[str] = Field(None, description="Reporting manager")
+    divisionalHead: Optional[str] = Field(None, description="Divisional head")
+    warrantyStart: Optional[str] = Field(None, description="Warranty start date")
+    warrantyEnd: Optional[str] = Field(None, description="Warranty end date")
+
+
+class AssetFilter(BaseModel):
+    """Model for filtering assets with camelCase."""
+    employeeCode: Optional[str] = Field(None, description="Filter by employee code")
+    serialNumber: Optional[str] = Field(None, description="Filter by serial number")
+    username: Optional[str] = Field(None, description="Filter by username")
+    location: Optional[str] = Field(None, description="Filter by location")
+    designation: Optional[str] = Field(None, description="Filter by designation")
+    division: Optional[str] = Field(None, description="Filter by division")
+    department: Optional[str] = Field(None, description="Filter by department")
+    assetType: Optional[str] = Field(None, description="Filter by asset type")
+    modelNumber: Optional[str] = Field(None, description="Filter by model number")
+
+
+class AssetRead(AssetBase):
+    """Model for reading asset data."""
+    pass
+
+
+class AssetResponse(BaseModel):
+    success: bool = Field(..., description="Operation success status")
+    message: str = Field(..., description="Response message")
+    data: Optional[list[AssetRead]] = Field(None, description="Asset data")
+    statusCode: int = Field(..., description="HTTP status code")
+
+
+class AssetSingleResponse(BaseModel):
+    success: bool = Field(..., description="Operation success status")
+    message: str = Field(..., description="Response message")
+    data: Optional[AssetRead] = Field(None, description="Single asset data")
+    statusCode: int = Field(..., description="HTTP status code")
+
+
+class AssetErrorResponse(BaseModel):
+    success: bool = Field(False, description="Operation success status")
+    message: str = Field(..., description="Error message")
+    error: Optional[dict] = Field(None, description="Error details")
+    statusCode: int = Field(..., description="HTTP status code")
