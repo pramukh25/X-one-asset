@@ -10,6 +10,8 @@ class Settings(BaseSettings):
     host: str
     port: int
 
+    it_email: str
+
     db_host: str
     db_port: int
     db_user: str
