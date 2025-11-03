@@ -4,6 +4,8 @@ from datetime import datetime
 from typing import Dict, Any, Optional, List, Union
 from contextlib import asynccontextmanager
 import logging
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+import os
 from app.config import settings
 
 mysql_pool: Optional[aiomysql.Pool] = None
@@ -176,6 +178,16 @@ def sanitize_string(value: Any) -> Optional[str]:
     if value is None:
         return None
     return str(value).strip() if str(value).strip() else None
+
+
+def render_template(template_name: str, context: Dict[str, Any]) -> str:
+    template_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'templates')
+    env = Environment(
+        loader=FileSystemLoader(template_dir),
+        autoescape=select_autoescape(['html', 'xml'])
+    )
+    template = env.get_template(template_name)
+    return template.render(context)
 
 
 async def close_mysql_pool():

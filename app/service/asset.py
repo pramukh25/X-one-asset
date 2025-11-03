@@ -7,6 +7,7 @@ from app.models.asset import AssetDelete
 from app.models.asset import AssetUpdate
 from app.utils.csv_generator import generate_csv_from_assets, csv_to_base64
 from app.utils.graph_client import graph_client
+from app.utils.helpers import render_template
 from datetime import datetime
 
 
@@ -77,18 +78,10 @@ class AssetService:
                 "contentType": "text/csv"
             }
             
-            email_body = f"""
-            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-                <h2 style="color: #17a2b8;">Asset Export Report</h2>
-                <div style="background-color: #d1ecf1; padding: 20px; border-radius: 5px; margin: 20px 0; border-left: 4px solid #17a2b8;">
-                    <p><strong>Total Records:</strong> {len(assets_data)}</p>
-                    <p><strong>Export Date:</strong> {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}</p>
-                </div>
-                <p>Please find attached the requested asset data export from Arche-ITSM system.</p>
-                <hr>
-                <p style="font-size: 12px; color: #666;">This is an automated export from Arche-ITSM.</p>
-            </div>
-            """
+            email_body = render_template('asset_download.html', {
+                'record_count': len(assets_data),
+                'export_date': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+            })
             
             email_result = await graph_client.send_email(
                 to_email=recipient_email,
