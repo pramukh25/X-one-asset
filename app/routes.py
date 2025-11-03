@@ -10,6 +10,8 @@ from app.models.asset import AssetDelete
 from app.models.asset import AssetUpdate
 from app.models.asset import AssetDownloadRequest
 from app.models.asset import BulkUploadInitiateRequest, BulkUploadSubmitRequest
+from app.controller.inventory import InventoryController
+from app.models.inventory import InventoryFilter
 
 router = APIRouter()
 
@@ -80,3 +82,10 @@ async def submit_bulk_upload(
     controller: AssetController = Depends(get_controller(AssetController))
 ):
     return await controller.bulk_upload_assets(request.assets)
+
+@router.post("/inventory", tags=["Inventory"])
+async def get_inventory(
+    filters: Optional[InventoryFilter] = None,
+    controller: InventoryController = Depends(get_controller(InventoryController))
+):
+    return await controller.get_inventory(filters)
