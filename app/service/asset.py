@@ -108,7 +108,7 @@ class AssetService:
         try:
             request_id = generate_request_id()
             
-            upload_form_url = f"{settings.host}:{settings.port}/api/v1/itsm/asset/bulk-upload/form?requestId={request_id}"
+            upload_form_url = f"http://{settings.host}:{settings.port}/api/v1/itsm/asset/bulk-upload/form?requestId={request_id}"
             
             email_body = render_template('bulk_upload_initiation.html', {
                 'request_id': request_id,
