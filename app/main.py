@@ -18,9 +18,8 @@ app = FastAPI(
     version="v1.0.0"
 )
 
-# Mount static files directory using absolute path
 STATIC_DIR = Path(__file__).parent / "static"
-STATIC_DIR.mkdir(exist_ok=True)  # Create if doesn't exist
+STATIC_DIR.mkdir(exist_ok=True) 
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 include_routes(app)

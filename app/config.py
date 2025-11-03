@@ -21,12 +21,10 @@ class Settings(BaseSettings):
     pool_timeout: int
     pool_recycle: int
     
-    # Microsoft Graph API
     tenant_id: str
     client_id: str
     client_secret: str
     
-    # Email
     email_user: str
     
     stored_procedures: Dict[str, str] = {
