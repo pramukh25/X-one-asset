@@ -3,8 +3,6 @@ from typing import Optional, Dict
 
 
 class Settings(BaseSettings):
-    
-
     app_name: str
     debug: bool
     host: str
@@ -22,6 +20,14 @@ class Settings(BaseSettings):
     max_overflow: int
     pool_timeout: int
     pool_recycle: int
+    
+    # Microsoft Graph API
+    tenant_id: str
+    client_id: str
+    client_secret: str
+    
+    # Email
+    email_user: str
     
     stored_procedures: Dict[str, str] = {
         "get_assets": "sp_get_assets",

@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 from app.models.asset import AssetCreate
 from app.models.asset import AssetDelete
 from app.models.asset import AssetUpdate
+from app.models.asset import AssetDownloadRequest
 
 router = APIRouter()
 
@@ -52,3 +53,10 @@ async def update_asset(
     controller: AssetController = Depends(get_controller(AssetController))
 ):
     return await controller.update_asset(asset)
+
+@router.post("/asset/download", tags=["Assets"])
+async def download_assets(
+    request: AssetDownloadRequest,
+    controller: AssetController = Depends(get_controller(AssetController))
+):
+    return await controller.download_assets(request)

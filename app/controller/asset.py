@@ -2,11 +2,13 @@ import logging
 from fastapi import HTTPException, status
 from typing import List, Union
 from app.service.asset import AssetService
-from app.models.asset import AssetRead, AssetFilter, AssetResponse, AssetErrorResponse
+from app.models.asset import AssetDownloadRequest, AssetRead, AssetFilter, AssetResponse, AssetErrorResponse
 from app.utils.helpers import api_response
 from app.models.asset import AssetCreate
 from app.models.asset import AssetDelete
 from app.models.asset import AssetUpdate
+from app.utils.graph_client import graph_client
+from app.utils.csv_generator import generate_csv_from_assets, csv_to_base64
 
 logger = logging.getLogger(__name__)
 
@@ -127,6 +129,30 @@ class AssetController:
                     success=False,
                     message="Internal server error occurred while updating asset",
                     error={"code": "INTERNAL_ERROR"},
+                    status_code=500
+                )
+            )
+    
+    async def download_assets(self, request: AssetDownloadRequest):
+        try:
+            result = await self.asset_service.download_assets(
+                filters=request.filters,
+                recipient_email=request.recipientEmail
+            )
+            return api_response(
+                success=True,
+                message=f"Asset data exported and sent to {request.recipientEmail}",
+                data=result,
+                status_code=200
+            )
+        except Exception as e:
+            logger.error(f"Error in download_assets: {str(e)}")
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=api_response(
+                    success=False,
+                    message="Failed to export and send asset data",
+                    error={"code": "EXPORT_ERROR"},
                     status_code=500
                 )
             )

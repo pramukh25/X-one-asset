@@ -113,3 +113,7 @@ class AssetUpdate(BaseModel):
     divisionalHead: Optional[str] = None
     warrantyStart: Optional[str] = None
     warrantyEnd: Optional[str] = None
+
+class AssetDownloadRequest(BaseModel):
+    filters: Optional[AssetFilter] = None
+    recipientEmail: str
