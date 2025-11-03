@@ -1,6 +1,8 @@
 import logging
 import uvicorn
+from pathlib import Path
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from app.routes import router, include_routes
 from app.config import settings
@@ -15,6 +17,11 @@ app = FastAPI(
     description="IT Service Management System",
     version="v1.0.0"
 )
+
+# Mount static files directory using absolute path
+STATIC_DIR = Path(__file__).parent / "static"
+STATIC_DIR.mkdir(exist_ok=True)  # Create if doesn't exist
+app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 include_routes(app)
 
