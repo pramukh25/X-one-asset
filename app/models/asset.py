@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Optional
+from typing import Optional, List
 from pydantic import BaseModel, Field, EmailStr
 
 
@@ -117,3 +117,10 @@ class AssetUpdate(BaseModel):
 class AssetDownloadRequest(BaseModel):
     filters: Optional[AssetFilter] = None
     recipientEmail: str
+
+class BulkUploadInitiateRequest(BaseModel):
+    userEmail: str
+
+class BulkUploadSubmitRequest(BaseModel):
+    requestId: str
+    assets: List[AssetCreate]

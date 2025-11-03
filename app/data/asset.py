@@ -163,6 +163,20 @@ class AssetDataLayer:
         )
         return {"updated": True}
     
+    async def bulk_create_assets(self, assets_data: List[Dict[str, Any]]):
+        import json
+        assets_json = json.dumps(assets_data)
+        parameters = {
+            "p_assets_json": assets_json
+        }
+        result = await execute_stored_procedure(
+            self.db,
+            procedure_name=self.sp_mapping["bulk_create_assets"],
+            parameters=parameters,
+            fetch_all=True
+        )
+        return result
+    
     def _camel_to_snake(self, camel_str: str) -> str:
         """Convert camelCase to snake_case."""
         import re

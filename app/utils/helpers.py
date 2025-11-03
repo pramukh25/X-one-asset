@@ -190,6 +190,13 @@ def render_template(template_name: str, context: Dict[str, Any]) -> str:
     return template.render(context)
 
 
+def generate_request_id() -> str:
+    import uuid
+    timestamp = datetime.now().strftime('%Y%m%d%H%M%S')
+    unique_id = str(uuid.uuid4())[:8]
+    return f"BU-{timestamp}-{unique_id}"
+
+
 async def close_mysql_pool():
     global mysql_pool
     if mysql_pool:

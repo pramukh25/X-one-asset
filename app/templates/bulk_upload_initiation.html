@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulk Upload Initiated</title>
+</head>
+<body>
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #28a745;">✅ Bulk Upload Initiated Successfully</h2>
+        <div style="background-color: #d4edda; padding: 20px; border-radius: 5px; margin: 20px 0; border-left: 4px solid #28a745;">
+            <p><strong>Request ID:</strong> {{ request_id }}</p>
+            <p><strong>Initiated By:</strong> {{ user_email }}</p>
+            <p><strong>Initiated At:</strong> {{ initiated_at }}</p>
+        </div>
+        <div style="background-color: #d1ecf1; padding: 20px; border-radius: 5px; margin: 20px 0; border-left: 4px solid #17a2b8;">
+            <h3 style="margin-top: 0;">📋 Next Steps:</h3>
+            <p>Click the button below to access the bulk upload form and add your asset data:</p>
+            <div style="text-align: center; margin: 30px 0;">
+                <a href="{{ upload_form_url }}" 
+                   style="background-color: #17a2b8; 
+                          color: white; 
+                          padding: 15px 30px; 
+                          text-decoration: none; 
+                          border-radius: 5px; 
+                          font-weight: bold;
+                          display: inline-block;">
+                    Open Bulk Upload Form
+                </a>
+            </div>
+            <p style="font-size: 12px; color: #666;">
+                Or copy and paste this link in your browser:<br>
+                <a href="{{ upload_form_url }}" style="color: #17a2b8;">{{ upload_form_url }}</a>
+            </p>
+        </div>
+        <div style="background-color: #fff3cd; padding: 15px; border-radius: 5px; margin: 20px 0; border-left: 4px solid #ffc107;">
+            <p style="margin: 0;"><strong>⚠️ Important:</strong> This link will be valid for 24 hours.</p>
+        </div>
+        <hr>
+        <p style="font-size: 12px; color: #666;">This is an automated notification from Arche-ITSM.</p>
+    </div>
+</body>
+</html>

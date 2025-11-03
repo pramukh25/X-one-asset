@@ -7,7 +7,8 @@ from app.models.asset import AssetDelete
 from app.models.asset import AssetUpdate
 from app.utils.csv_generator import generate_csv_from_assets, csv_to_base64
 from app.utils.graph_client import graph_client
-from app.utils.helpers import render_template
+from app.utils.helpers import render_template, generate_request_id
+from app.config import settings
 from datetime import datetime
 
 
@@ -101,6 +102,59 @@ class AssetService:
             
         except Exception as e:
             logger.error(f"Error in download_assets service: {str(e)}")
+            raise
+    
+    async def initiate_bulk_upload(self, user_email: str):
+        try:
+            request_id = generate_request_id()
+            
+            upload_form_url = f"{settings.host}:{settings.port}/api/v1/itsm/asset/bulk-upload/form?requestId={request_id}"
+            
+            email_body = render_template('bulk_upload_initiation.html', {
+                'request_id': request_id,
+                'user_email': user_email,
+                'initiated_at': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+                'upload_form_url': upload_form_url
+            })
+            
+            email_result = await graph_client.send_email(
+                to_email=user_email,
+                subject="Bulk Upload Initiated - Arche-ITSM",
+                body_html=email_body,
+                attachments=None
+            )
+            
+            if not email_result.get("success"):
+                raise Exception(f"Email sending failed: {email_result.get('error')}")
+            
+            return {
+                "requestId": request_id,
+                "userEmail": user_email,
+                "uploadFormUrl": upload_form_url,
+                "initiatedAt": datetime.now().isoformat()
+            }
+            
+        except Exception as e:
+            logger.error(f"Error in initiate_bulk_upload service: {str(e)}")
+            raise
+    
+    async def bulk_upload_assets(self, assets: List[AssetCreate]):
+        try:
+            assets_data = [asset.dict(exclude_unset=True) for asset in assets]
+            
+            result = await self.asset_data_layer.bulk_create_assets(assets_data)
+            
+            inserted_count = len(assets_data)
+            if result and len(result) > 0:
+                inserted_count = result[0].get('inserted_count', len(assets_data))
+            
+            return {
+                "insertedCount": inserted_count,
+                "uploadedAt": datetime.now().isoformat()
+            }
+            
+        except Exception as e:
+            logger.error(f"Error in bulk_upload_assets service: {str(e)}")
             raise
 
     

@@ -1,13 +1,15 @@
-from fastapi import APIRouter, Depends, FastAPI
+from fastapi import APIRouter, Depends, FastAPI, Request
+from fastapi.responses import HTMLResponse
 from typing import Optional
 from app.controller.asset import AssetController
 from app.models.asset import AssetFilter, AssetResponse
-from app.utils.helpers import get_db_connection
+from app.utils.helpers import get_db_connection, render_template
 from contextlib import asynccontextmanager
 from app.models.asset import AssetCreate
 from app.models.asset import AssetDelete
 from app.models.asset import AssetUpdate
 from app.models.asset import AssetDownloadRequest
+from app.models.asset import BulkUploadInitiateRequest, BulkUploadSubmitRequest
 
 router = APIRouter()
 
@@ -60,3 +62,21 @@ async def download_assets(
     controller: AssetController = Depends(get_controller(AssetController))
 ):
     return await controller.download_assets(request)
+
+@router.post("/asset/bulk-upload/initiate", tags=["Assets"])
+async def initiate_bulk_upload(
+    request: BulkUploadInitiateRequest,
+    controller: AssetController = Depends(get_controller(AssetController))
+):
+    return await controller.initiate_bulk_upload(request.userEmail)
+
+@router.get("/asset/bulk-upload/form", tags=["Assets"], response_class=HTMLResponse)
+async def bulk_upload_form(requestId: str):
+    return render_template('bulk_upload_form.html', {'request_id': requestId})
+
+@router.post("/asset/bulk-upload/submit", tags=["Assets"])
+async def submit_bulk_upload(
+    request: BulkUploadSubmitRequest,
+    controller: AssetController = Depends(get_controller(AssetController))
+):
+    return await controller.bulk_upload_assets(request.assets)

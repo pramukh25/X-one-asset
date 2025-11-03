@@ -156,3 +156,45 @@ class AssetController:
                     status_code=500
                 )
             )
+    
+    async def initiate_bulk_upload(self, user_email: str):
+        try:
+            result = await self.asset_service.initiate_bulk_upload(user_email)
+            return api_response(
+                success=True,
+                message="Bulk upload initiated. Check your email for the upload form link.",
+                data=result,
+                status_code=200
+            )
+        except Exception as e:
+            logger.error(f"Error in initiate_bulk_upload: {str(e)}")
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=api_response(
+                    success=False,
+                    message="Failed to initiate bulk upload",
+                    error={"code": "BULK_UPLOAD_INIT_ERROR"},
+                    status_code=500
+                )
+            )
+    
+    async def bulk_upload_assets(self, assets: List):
+        try:
+            result = await self.asset_service.bulk_upload_assets(assets)
+            return api_response(
+                success=True,
+                message=f"Successfully uploaded {result['insertedCount']} assets",
+                data=result,
+                status_code=200
+            )
+        except Exception as e:
+            logger.error(f"Error in bulk_upload_assets: {str(e)}")
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=api_response(
+                    success=False,
+                    message="Failed to upload assets",
+                    error={"code": "BULK_UPLOAD_ERROR"},
+                    status_code=500
+                )
+            )
