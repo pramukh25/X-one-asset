@@ -31,7 +31,8 @@ class InventoryService:
                     'location': item.get('location', ''),
                     'purchaseDate': item.get('purchase_date'),
                     'warrantyStart': item.get('warranty_start'),
-                    'warrantyEnd': item.get('warranty_end')
+                    'warrantyEnd': item.get('warranty_end'),
+                    'isCommissioned': item.get('is_commissioned',False)
                 }
                 
                 grouped_data[device_type].append(asset)

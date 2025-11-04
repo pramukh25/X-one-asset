@@ -11,6 +11,8 @@ class InventoryAsset(BaseModel):
     purchaseDate: Optional[date] = Field(None, alias="purchase_date")
     warrantyStart: Optional[date] = Field(None, alias="warranty_start")
     warrantyEnd: Optional[date] = Field(None, alias="warranty_end")
+    isCommissioned: bool = Field(False, alias="is_commissioned")
+    
 
     class Config:
         populate_by_name = True
