@@ -124,3 +124,12 @@ class BulkUploadInitiateRequest(BaseModel):
 class BulkUploadSubmitRequest(BaseModel):
     requestId: str
     assets: List[AssetCreate]
+
+class LocationAssetCount(BaseModel):
+    location: str
+    assetCount: int
+
+class LocationAssetCountResponse(BaseModel):
+    success: bool
+    message: str
+    data: List[LocationAssetCount]

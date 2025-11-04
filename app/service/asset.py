@@ -10,6 +10,7 @@ from app.utils.graph_client import graph_client
 from app.utils.helpers import render_template, generate_request_id
 from app.config import settings
 from datetime import datetime
+from app.models.asset import LocationAssetCount
 
 
 logger = logging.getLogger(__name__)
@@ -157,6 +158,23 @@ class AssetService:
             logger.error(f"Error in bulk_upload_assets service: {str(e)}")
             raise
 
+    async def get_location_asset_count(self) -> List[LocationAssetCount]:
+        try:
+            location_data = await self.asset_data_layer.get_location_asset_count()
+        
+            result = []
+            for item in location_data:
+                result.append(LocationAssetCount(
+                    location=item.get('location', 'Unknown'),
+                    assetCount=item.get('assetCount', 0)
+                ))
+        
+            logger.info(f"Processed {len(result)} locations with asset counts")
+            return result
+        
+        except Exception as e:
+            logger.error(f"Error in get_location_asset_count service: {str(e)}")
+            raise
     
     def _validate_employee_code(self, employee_code: str) -> bool:
         

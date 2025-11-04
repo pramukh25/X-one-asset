@@ -85,6 +85,12 @@ async def submit_bulk_upload(
 ):
     return await controller.bulk_upload_assets(request.assets)
 
+@router.get("/asset/location-count", tags=["Assets"])
+async def get_location_asset_count(
+    controller: AssetController = Depends(get_controller(AssetController))
+):
+    return await controller.get_location_asset_count()
+
 @router.post("/asset_v2", tags=["Assets V2"])
 async def get_assets_by_employee(
     filters: Optional[AssetV2Filter] = None,

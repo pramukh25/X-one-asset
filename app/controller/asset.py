@@ -198,3 +198,26 @@ class AssetController:
                     status_code=500
                 )
             )
+        
+    async def get_location_asset_count(self):
+        try:
+            location_data = await self.asset_service.get_location_asset_count()
+        
+            return api_response(
+                success=True,
+                message="Location-wise asset count retrieved successfully",
+                data=[item.dict() for item in location_data],
+                status_code=200
+            )
+        
+        except Exception as e:
+            logger.error(f"Error in get_location_asset_count controller: {str(e)}")
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=api_response(
+                    success=False,
+                    message="Internal server error occurred while fetching location asset count",
+                    error={"code": "INTERNAL_ERROR"},
+                    status_code=500
+                )
+            )

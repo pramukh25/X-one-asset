@@ -177,6 +177,22 @@ class AssetDataLayer:
         )
         return result
     
+    async def get_location_asset_count(self) -> List[Dict[str, Any]]:
+        try:
+            result = await execute_stored_procedure(
+                self.db,
+                procedure_name=self.sp_mapping["get_location_asset_count"],
+                parameters={},
+                fetch_all=True
+            )
+        
+            logger.info(f"Fetched location-wise asset count: {len(result)} locations")
+            return result
+        
+        except Exception as e:
+            logger.error(f"Error in get_location_asset_count data layer: {str(e)}")
+            raise
+    
     def _camel_to_snake(self, camel_str: str) -> str:
         """Convert camelCase to snake_case."""
         import re

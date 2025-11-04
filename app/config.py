@@ -34,7 +34,8 @@ class Settings(BaseSettings):
         "delete_asset": "sp_delete_asset",
         "bulk_create_assets": "sp_bulk_create_assets",
         "get_inventory": "sp_get_inventory",
-        "get_assets_by_employee": "sp_get_assets_by_employee"
+        "get_assets_by_employee": "sp_get_assets_by_employee",
+        "get_location_asset_count": "sp_get_location_asset_count"
     }
     
     class Config:
