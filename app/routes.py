@@ -16,10 +16,11 @@ from app.models.inventory import InventoryFilter
 router = APIRouter()
 
 def include_routes(app: FastAPI):
-    app.include_router(router, prefix="/api/v1/itsm")
-    @app.get("/health")
-    async def health_check():
-        return {"status": "healthy"}
+    app.include_router(router, prefix="")
+
+@router.get("/health")
+async def health_check():
+    return {"status": "healthy"}
 
 async def get_db():
     async with get_db_connection() as connection:
