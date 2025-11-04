@@ -35,7 +35,9 @@ class Settings(BaseSettings):
         "bulk_create_assets": "sp_bulk_create_assets",
         "get_inventory": "sp_get_inventory",
         "get_assets_by_employee": "sp_get_assets_by_employee",
-        "get_location_asset_count": "sp_get_location_asset_count"
+        "get_location_asset_count": "sp_get_location_asset_count",
+        "get_asset_type_count": "sp_get_asset_type_count",
+        "create_asset_type_category": "sp_create_asset_type_category"    
     }
     
     class Config:

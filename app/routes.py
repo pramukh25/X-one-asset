@@ -14,6 +14,8 @@ from app.controller.inventory import InventoryController
 from app.models.inventory import InventoryFilter
 from app.controller.asset_v2 import AssetV2Controller
 from app.models.asset_v2 import AssetV2Filter
+from app.controller.category import CategoryController
+from app.models.category import CreateCategoryRequest
 
 router = APIRouter()
 
@@ -104,3 +106,18 @@ async def get_inventory(
     controller: InventoryController = Depends(get_controller(InventoryController))
 ):
     return await controller.get_inventory(filters)
+
+@router.get("/category/asset-type-count", tags=["Category"])
+async def get_asset_type_count(
+    controller: CategoryController = Depends(get_controller(CategoryController))
+):
+    """Get asset type count for all categories"""
+    return await controller.get_asset_type_count()
+
+@router.post("/category/create", tags=["Category"])
+async def create_asset_type_category(
+    request: CreateCategoryRequest,
+    controller: CategoryController = Depends(get_controller(CategoryController))
+):
+    """Create a new asset type category"""
+    return await controller.create_asset_type_category(request)
