@@ -33,7 +33,8 @@ class Settings(BaseSettings):
         "update_asset": "sp_update_asset",
         "delete_asset": "sp_delete_asset",
         "bulk_create_assets": "sp_bulk_create_assets",
-         "get_inventory": "sp_get_inventory"
+        "get_inventory": "sp_get_inventory",
+        "get_assets_by_employee": "sp_get_assets_by_employee"
     }
     
     class Config:
