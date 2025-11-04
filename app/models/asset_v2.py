@@ -28,6 +28,7 @@ class EmployeeAssets(BaseModel):
 
 class AssetV2Filter(BaseModel):
     employeeCode: Optional[str] = None
+    location: Optional[str] = None
 
 class AssetV2Response(BaseModel):
     success: bool

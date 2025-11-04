@@ -12,8 +12,12 @@ class AssetV2Service:
     async def get_assets_by_employee(self, filters: Optional[AssetV2Filter] = None) -> List[EmployeeAssets]:
         try:
             employee_code_filter = filters.employeeCode if filters and filters.employeeCode else None
-            
-            assets_data = await self.asset_v2_data_layer.get_assets_by_employee(employee_code_filter)
+            location_filter = filters.location if filters and filters.location else None  
+        
+            assets_data = await self.asset_v2_data_layer.get_assets_by_employee(
+                employee_code_filter, 
+                location_filter  
+            )
             
             grouped_data: Dict[str, Dict[str, Any]] = {}
             
