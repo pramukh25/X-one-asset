@@ -18,7 +18,7 @@ from app.models.asset_v2 import AssetV2Filter
 router = APIRouter()
 
 def include_routes(app: FastAPI):
-    app.include_router(router, prefix="/api/v1/itsm")
+    app.include_router(router, prefix="/v1/itsm")
     @app.get("/health")
     async def health_check():
         return {"status": "healthy"}
