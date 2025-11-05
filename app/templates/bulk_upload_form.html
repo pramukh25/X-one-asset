@@ -152,6 +152,51 @@
                 transform: rotate(360deg);
             }
         }
+
+        /* Autocomplete dropdown styles */
+        .autocomplete-dropdown {
+            position: absolute;
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 10000;
+            display: none;
+        }
+
+        .autocomplete-item {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .autocomplete-item:hover {
+            background-color: #f5f5f5;
+        }
+
+        .autocomplete-item:last-child {
+            border-bottom: none;
+        }
+
+        .autocomplete-item .user-name {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .autocomplete-item .user-details {
+            font-size: 12px;
+            color: #666;
+            margin-top: 3px;
+        }
+
+        .autocomplete-loading {
+            padding: 10px 15px;
+            text-align: center;
+            color: #666;
+            font-style: italic;
+        }
     </style>
 </head>
 
@@ -163,11 +208,10 @@
         </div>
         <div class="content">
             <div class="info-box">
-                <p><strong>Instructions:</strong> Please enter asset details in the spreadsheet below. You may add multiple rows as needed. Once you’ve finished entering the information, click “Submit.”</p>
+                <p><strong>Instructions:</strong> Start typing in the <strong>Username</strong> column to see Azure AD suggestions. Click a user to auto-fill their details.</p>
                 <p><strong>Note:</strong> All columns are optional — fill in only the fields for which you have data.</p>
             </div>
 
-            
             <div id="loading" class="loading">
                 <div class="spinner"></div>
                 <p>Submitting data...</p>
@@ -175,10 +219,13 @@
 
             <div id="spreadsheet"></div>
 
+            <!-- Autocomplete dropdown for user suggestions -->
+            <div id="autocomplete-dropdown" class="autocomplete-dropdown"></div>
+
             <div class="actions">
-                <button class="btn-secondary" onclick="addRow()"> Add Row</button>
-                <button class="btn-danger" onclick="clearAll()"> Clear All</button>
-                <button class="btn-primary" onclick="submitData()"> Submit Assets</button>
+                <button class="btn-secondary" onclick="addRow()">➕ Add Row</button>
+                <button class="btn-danger" onclick="clearAll()">🗑️ Clear All</button>
+                <button class="btn-primary" onclick="submitData()">✅ Submit Assets</button>
             </div>
 
             <div id="status" class="status"></div>
@@ -190,6 +237,11 @@
         const container = document.getElementById('spreadsheet');
         const statusDiv = document.getElementById('status');
         const loadingDiv = document.getElementById('loading');
+        const autocompleteDropdown = document.getElementById('autocomplete-dropdown');
+
+        // Store for user search results (NO debounce timer)
+        let currentUsers = [];
+        let activeCell = null;
 
         const hot = new Handsontable(container, {
             data: [
@@ -201,14 +253,14 @@
                 ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '']
             ],
             colHeaders: [
-                'Employee Code', 'Serial Number', 'Username', 'Date of Issue', 'Location',
-                'Designation', 'Division', 'Department', 'Mobile Number', 'Email',
-                'Asset Type', 'Old Asset ID', 'New Asset ID', 'Purchase Date', 'Model Number',
-                'Configuration', 'Reporting To', 'Divisional Head', 'Warranty Start', 'Warranty End'
+                'Username', 'Employee Code', 'Email', 'Mobile Number', 'Location',
+                'Designation', 'Division', 'Department', 'Reporting To', 'Divisional Head',
+                'Asset Type', 'Make/Model', 'Serial Number', 'Configuration', 'Date of Issue',
+                'Purchase Date', 'Warranty Start', 'Warranty End', 'Old Asset ID', 'New Asset ID'
             ],
             rowHeaders: true,
             width: '100%',
-            height: 200,
+            height: 400,
             licenseKey: 'non-commercial-and-evaluation',
             minSpareRows: 1,
             contextMenu: true,
@@ -216,13 +268,153 @@
             filters: true,
             dropdownMenu: true,
             manualColumnResize: true,
-            manualRowResize: true
+            manualRowResize: true,
+            beforeKeyDown: function(event) {
+                const selected = hot.getSelected();
+                if (!selected) return;
+                
+                const row = selected[0][0];
+                const col = selected[0][1];
+                
+                // Only for Username column (column 0)
+                if (col === 0) {
+                    // Check if it's a character key (not arrow keys, enter, etc.)
+                    const isCharacterKey = event.key.length === 1 || event.key === 'Backspace' || event.key === 'Delete';
+                    
+                    if (isCharacterKey) {
+                        // Wait a tiny bit for the character to be added to the editor
+                        setTimeout(() => {
+                            const editor = hot.getActiveEditor();
+                            if (editor && editor.TEXTAREA) {
+                                const value = editor.TEXTAREA.value;
+                                console.log('Keystroke detected, current value:', value); // Debug
+                                
+                                if (value && value.trim().length > 0) {
+                                    searchUsers(value.trim(), row, col);
+                                } else {
+                                    hideAutocomplete();
+                                }
+                            }
+                        }, 50); // Small delay to let the character appear in the input
+                    }
+                }
+            },
+            afterSelection: function(row, column) {
+                if (column === 0) {
+                    activeCell = { row, column };
+                }
+            },
+            afterDeselect: function() {
+                setTimeout(() => {
+                    if (!autocompleteDropdown.matches(':hover')) {
+                        hideAutocomplete();
+                    }
+                }, 200);
+            }
+        });
+
+        // Search users via API - IMMEDIATE (NO DEBOUNCE)
+        async function searchUsers(query, row, column) {
+            try {
+                showAutocompleteLoading();
+                
+                const response = await fetch(`/api/v1/itsm/users/suggest?name=${encodeURIComponent(query)}`);
+                const result = await response.json();
+
+                if (result.success && result.data && result.data.length > 0) {
+                    currentUsers = result.data;
+                    displayAutocomplete(currentUsers, row, column);
+                } else {
+                    hideAutocomplete();
+                }
+            } catch (error) {
+                console.error('Error searching users:', error);
+                hideAutocomplete();
+            }
+        }
+
+        // Display autocomplete dropdown
+        function displayAutocomplete(users, row, column) {
+            if (users.length === 0) {
+                hideAutocomplete();
+                return;
+            }
+
+            const cellCoords = hot.getCell(row, column);
+            if (!cellCoords) return;
+
+            const rect = cellCoords.getBoundingClientRect();
+            
+            autocompleteDropdown.style.left = rect.left + 'px';
+            autocompleteDropdown.style.top = (rect.bottom + window.scrollY) + 'px';
+            autocompleteDropdown.style.minWidth = rect.width + 'px';
+
+            let html = '';
+            users.forEach((user, index) => {
+                html += `
+                    <div class="autocomplete-item" data-index="${index}">
+                        <div class="user-name">${user.username || 'N/A'}</div>
+                        <div class="user-details">
+                            ${user.designation || ''} ${user.designation && user.location ? '•' : ''} ${user.location || ''} ${user.location && user.emailId ? '•' : ''} ${user.emailId || ''}
+                        </div>
+                    </div>
+                `;
+            });
+
+            autocompleteDropdown.innerHTML = html;
+            autocompleteDropdown.style.display = 'block';
+
+            autocompleteDropdown.querySelectorAll('.autocomplete-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    selectUser(users[index], row);
+                });
+            });
+        }
+
+        function showAutocompleteLoading() {
+            autocompleteDropdown.innerHTML = '<div class="autocomplete-loading">🔍 Searching...</div>';
+            autocompleteDropdown.style.display = 'block';
+        }
+
+        function hideAutocomplete() {
+            autocompleteDropdown.style.display = 'none';
+            autocompleteDropdown.innerHTML = '';
+        }
+
+        // Auto-populate user data when selected - UPDATED COLUMN MAPPING
+        function selectUser(user, row) {
+            // NEW Column mapping (reordered):
+            // 0: Username, 1: Employee Code, 2: Email, 3: Mobile Number, 4: Location
+            // 5: Designation, 6: Division, 7: Department, 8: Reporting To, 9: Divisional Head
+            
+            hot.setDataAtCell([
+                [row, 0, user.username || ''],          // Username (now first)
+                [row, 1, user.employeeCode || ''],      // Employee Code
+                [row, 2, user.emailId || ''],           // Email
+                [row, 3, user.mobileNumber || ''],      // Mobile Number
+                [row, 4, user.location || ''],          // Location
+                [row, 5, user.designation || ''],       // Designation
+                [row, 6, user.division || ''],          // Division
+                [row, 7, user.department || ''],        // Department
+                [row, 9, user.divisionalHead || '']     // Divisional Head (last before assets)
+            ]);
+
+            hideAutocomplete();
+            showStatus(`✅ User details populated for ${user.username}`, 'success');
+        }
+
+        document.addEventListener('click', function(e) {
+            if (!autocompleteDropdown.contains(e.target) && 
+                !container.contains(e.target)) {
+                hideAutocomplete();
+            }
         });
 
         function addRow() {
             const newRow = new Array(20).fill('');
             hot.alter('insert_row_below', hot.countRows(), 1);
-            showStatus('Row added successfully', 'success');
+            showStatus('✅ Row added successfully', 'success');
         }
 
         function clearAll() {
@@ -235,7 +427,7 @@
                     ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
                     ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '']
                 ]);
-                showStatus('All data cleared', 'success');
+                showStatus('🗑️ All data cleared', 'success');
             }
         }
 
@@ -255,32 +447,32 @@
             data.forEach(row => {
                 if (row.some(cell => cell && cell.trim() !== '')) {
                     assets.push({
-                        employeeCode: row[0] || null,
-                        serialNumber: row[1] || null,
-                        username: row[2] || null,
-                        dateOfIssue: row[3] || null,
-                        location: row[4] || null,
-                        designation: row[5] || null,
-                        division: row[6] || null,
-                        department: row[7] || null,
-                        mobileNumber: row[8] || null,
-                        mailId: row[9] || null,
-                        assetType: row[10] || null,
-                        oldAssetId: row[11] || null,
-                        newAssetId: row[12] || null,
-                        purchaseDate: row[13] || null,
-                        modelNumber: row[14] || null,
-                        configuration: row[15] || null,
-                        reportingTo: row[16] || null,
-                        divisionalHead: row[17] || null,
-                        warrantyStart: row[18] || null,
-                        warrantyEnd: row[19] || null
+                        username: row[0] || null,              // Username (now index 0)
+                        employeeCode: row[1] || null,          // Employee Code
+                        emailId: row[2] || null,               // Email
+                        mobileNumber: row[3] || null,          // Mobile Number
+                        location: row[4] || null,              // Location
+                        designation: row[5] || null,           // Designation
+                        division: row[6] || null,              // Division
+                        department: row[7] || null,            // Department
+                        reportingTo: row[8] || null,           // Reporting To
+                        divisionalHead: row[9] || null,        // Divisional Head
+                        assetType: row[10] || null,            // Asset Type
+                        makeModel: row[11] || null,            // Make/Model
+                        serialNumber: row[12] || null,         // Serial Number
+                        configuration: row[13] || null,        // Configuration
+                        dateOfIssue: row[14] || null,          // Date of Issue
+                        purchaseDate: row[15] || null,         // Purchase Date
+                        warrantyStart: row[16] || null,        // Warranty Start
+                        warrantyEnd: row[17] || null,          // Warranty End
+                        oldAssetId: row[18] || null,           // Old Asset ID
+                        newAssetId: row[19] || null            // New Asset ID
                     });
                 }
             });
 
             if (assets.length === 0) {
-                showStatus('Please add at least one row of data', 'error');
+                showStatus('❌ Please add at least one row of data', 'error');
                 return;
             }
 
