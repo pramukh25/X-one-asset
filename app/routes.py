@@ -16,6 +16,7 @@ from app.controller.asset_v2 import AssetV2Controller
 from app.models.asset_v2 import AssetV2Filter
 from app.controller.category import CategoryController
 from app.models.category import CreateCategoryRequest
+from app.controller.azure_user import AzureUserController
 
 router = APIRouter()
 
@@ -121,3 +122,11 @@ async def create_asset_type_category(
 ):
     """Create a new asset type category"""
     return await controller.create_asset_type_category(request)
+
+@router.get("/users/suggest", tags=["Users"])
+async def suggest_users(
+    name: str,
+    controller: AzureUserController = Depends(get_controller(AzureUserController))
+):
+    """Search Azure AD users by name substring"""
+    return await controller.suggest_users(name)
