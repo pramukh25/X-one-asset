@@ -20,7 +20,7 @@ from app.models.category import CreateCategoryRequest
 router = APIRouter()
 
 def include_routes(app: FastAPI):
-    app.include_router(router, prefix="")
+    app.include_router(router, prefix="/api/v1/itsm")
     @app.get("/health")
     async def health_check():
         return {"status": "healthy"}
