@@ -11,3 +11,4 @@ class AzureUserResponse(BaseModel):
     mobileNumber: str = ""
     emailId: str
     divisionalHead: str = ""
+    reportingManager: str = ""

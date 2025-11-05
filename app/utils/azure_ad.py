@@ -19,10 +19,12 @@ async def search_azure_ad_users(query: str) -> List[Dict[str, Any]]:
     
     try:
         async with aiohttp.ClientSession() as session:
+            # Get access token
             async with session.post(token_url, data=token_data) as token_response:
                 token_result = await token_response.json()
                 access_token = token_result.get('access_token')
             
+            # Search users
             search_url = (
                 f"https://graph.microsoft.com/v1.0/users"
                 f"?$filter=startswith(displayName,'{query}')"
@@ -41,6 +43,9 @@ async def search_azure_ad_users(query: str) -> List[Dict[str, Any]]:
                 transformed_users = []
                 for user in users:
                     if user.get('displayName') and user.get('mail'):
+                        # Fetch reporting manager for each user
+                        reporting_manager = await get_user_manager(session, access_token, user.get('mail'))
+                        
                         transformed_users.append({
                             'employeeCode': user.get('employeeId') or user.get('id') or '',
                             'username': user.get('displayName') or '',
@@ -50,7 +55,8 @@ async def search_azure_ad_users(query: str) -> List[Dict[str, Any]]:
                             'department': user.get('department') or '',
                             'mobileNumber': user.get('mobilePhone') or '',
                             'emailId': user.get('mail') or '',
-                            'divisionalHead': ''
+                            'divisionalHead': '',
+                            'reportingManager': reporting_manager  # New field
                         })
                 
                 logger.info(f"Found {len(transformed_users)} users for query: {query}")
@@ -59,3 +65,31 @@ async def search_azure_ad_users(query: str) -> List[Dict[str, Any]]:
     except Exception as e:
         logger.error(f"Error searching Azure AD: {str(e)}")
         raise
+
+
+async def get_user_manager(session: aiohttp.ClientSession, access_token: str, user_email: str) -> str:
+    """Get user's reporting manager name from Azure AD"""
+    try:
+        # Remove domain from email if present (e.g., user@arche.global -> user)
+        user_principal = user_email.replace('@arche.global', '')
+        
+        manager_url = f"https://graph.microsoft.com/v1.0/users/{user_principal}@arche.global/manager"
+        
+        headers = {
+            'Authorization': f'Bearer {access_token}',
+            'ConsistencyLevel': 'eventual'
+        }
+        
+        async with session.get(manager_url, headers=headers) as response:
+            if response.status == 200:
+                manager_data = await response.json()
+                manager_name = manager_data.get('displayName', '')
+                logger.info(f"Found manager '{manager_name}' for user '{user_email}'")
+                return manager_name
+            else:
+                logger.warning(f"No manager found for user '{user_email}' (status: {response.status})")
+                return ''
+                
+    except Exception as e:
+        logger.error(f"Error fetching manager for {user_email}: {str(e)}")
+        return ''
