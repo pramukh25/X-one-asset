@@ -32,3 +32,19 @@ class InventoryResponse(BaseModel):
     success: bool
     message: str
     data: List[InventoryDeviceType]
+
+class AssetSuggestion(BaseModel):
+    id: int
+    assetType: str = Field(alias="asset_type")
+    makeModel: str = Field(alias="make_model")
+    configuration: Optional[str] = None
+    serialNumber: str = Field(alias="serial_number")
+    location: str
+    purchaseDate: Optional[date] = Field(None, alias="purchase_date")
+    warrantyStart: Optional[date] = Field(None, alias="warranty_start")
+    warrantyEnd: Optional[date] = Field(None, alias="warranty_end")
+    isCommissioned: bool = Field(False, alias="is_commissioned")
+    
+    class Config:
+        populate_by_name = True
+        from_attributes = True

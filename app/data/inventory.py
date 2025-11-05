@@ -29,3 +29,23 @@ class InventoryDataLayer:
         except Exception as e:
             logger.error(f"Error in get_inventory data layer: {str(e)}")
             raise
+
+    async def suggest_assets(self, serial_number: str) -> List[Dict[str, Any]]:
+        try:
+            parameters = {
+                'p_serial_number': serial_number
+            }
+            
+            result = await execute_stored_procedure(
+                self.db,
+                procedure_name=self.sp_mapping["suggest_assets"],
+                parameters=parameters,
+                fetch_all=True
+            )
+            
+            logger.info(f"Found {len(result)} assets matching serial number: {serial_number}")
+            return result
+            
+        except Exception as e:
+            logger.error(f"Error in suggest_assets data layer: {str(e)}")
+            raise

@@ -37,7 +37,8 @@ class Settings(BaseSettings):
         "get_assets_by_employee": "sp_get_assets_by_employee",
         "get_location_asset_count": "sp_get_location_asset_count",
         "get_asset_type_count": "sp_get_asset_type_count",
-        "create_asset_type_category": "sp_create_asset_type_category"    
+        "create_asset_type_category": "sp_create_asset_type_category",
+        "suggest_assets": "sp_suggest_assets"    
     }
     
     class Config:

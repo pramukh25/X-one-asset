@@ -33,3 +33,27 @@ class InventoryController:
                     status_code=500
                 )
             )
+    
+    async def suggest_assets(self, serial_number: str):
+        """Search for assets by serial number"""
+        try:
+            suggestions = await self.inventory_service.suggest_assets(serial_number)
+            
+            return api_response(
+                success=True,
+                message=f"Found {len(suggestions)} matching assets",
+                data=[item.dict() for item in suggestions],
+                status_code=200
+            )
+            
+        except Exception as e:
+            logger.error(f"Error in suggest_assets controller: {str(e)}")
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=api_response(
+                    success=False,
+                    message="Failed to search assets",
+                    error={"code": "INTERNAL_ERROR", "message": str(e)},
+                    status_code=500
+                )
+            )

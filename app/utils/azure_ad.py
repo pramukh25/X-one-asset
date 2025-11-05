@@ -19,12 +19,10 @@ async def search_azure_ad_users(query: str) -> List[Dict[str, Any]]:
     
     try:
         async with aiohttp.ClientSession() as session:
-            # Get access token
             async with session.post(token_url, data=token_data) as token_response:
                 token_result = await token_response.json()
                 access_token = token_result.get('access_token')
             
-            # Search users
             search_url = (
                 f"https://graph.microsoft.com/v1.0/users"
                 f"?$filter=startswith(displayName,'{query}')"
@@ -43,7 +41,6 @@ async def search_azure_ad_users(query: str) -> List[Dict[str, Any]]:
                 transformed_users = []
                 for user in users:
                     if user.get('displayName') and user.get('mail'):
-                        # Fetch reporting manager for each user
                         reporting_manager = await get_user_manager(session, access_token, user.get('mail'))
                         
                         transformed_users.append({
@@ -70,7 +67,6 @@ async def search_azure_ad_users(query: str) -> List[Dict[str, Any]]:
 async def get_user_manager(session: aiohttp.ClientSession, access_token: str, user_email: str) -> str:
     """Get user's reporting manager name from Azure AD"""
     try:
-        # Remove domain from email if present (e.g., user@arche.global -> user)
         user_principal = user_email.replace('@arche.global', '')
         
         manager_url = f"https://graph.microsoft.com/v1.0/users/{user_principal}@arche.global/manager"

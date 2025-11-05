@@ -1,6 +1,6 @@
 from typing import Optional, List, Dict, Any
 from app.data.inventory import InventoryDataLayer
-from app.models.inventory import InventoryFilter, InventoryDeviceType, InventoryAsset
+from app.models.inventory import InventoryFilter, InventoryDeviceType, InventoryAsset, AssetSuggestion
 import logging
 
 logger = logging.getLogger(__name__)
@@ -49,4 +49,21 @@ class InventoryService:
             
         except Exception as e:
             logger.error(f"Error in get_inventory service: {str(e)}")
+            raise
+
+    async def suggest_assets(self, serial_number: str) -> List[AssetSuggestion]:
+        try:
+            if not serial_number or len(serial_number.strip()) < 1:
+                return []
+            
+            assets = await self.inventory_data_layer.suggest_assets(serial_number.strip())
+            
+            # Transform to AssetSuggestion model
+            suggestions = [AssetSuggestion(**asset) for asset in assets]
+            
+            logger.info(f"Returning {len(suggestions)} asset suggestions for: {serial_number}")
+            return suggestions
+            
+        except Exception as e:
+            logger.error(f"Error in suggest_assets service: {str(e)}")
             raise

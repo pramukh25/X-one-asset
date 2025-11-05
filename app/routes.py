@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, FastAPI, Request
+from fastapi import APIRouter, Depends, FastAPI, Request, Query
 from fastapi.responses import HTMLResponse
 from typing import Optional
 from app.controller.asset import AssetController
@@ -107,6 +107,14 @@ async def get_inventory(
     controller: InventoryController = Depends(get_controller(InventoryController))
 ):
     return await controller.get_inventory(filters)
+
+@router.get("/assets/suggest", tags=["Inventory"])
+async def suggest_assets(
+    serialNumber: str = Query(..., min_length=1, description="Serial number to search for"),
+    controller: InventoryController = Depends(get_controller(InventoryController))
+):
+    """Search for uncommissioned assets by serial number (case-insensitive partial match)"""
+    return await controller.suggest_assets(serialNumber)
 
 @router.get("/category/asset-type-count", tags=["Category"])
 async def get_asset_type_count(
