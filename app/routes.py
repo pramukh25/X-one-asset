@@ -124,6 +124,14 @@ async def update_commission_status(
     """Update the commission status of an inventory asset by serial number"""
     return await controller.update_commission_status(request)
 
+@router.delete("/inventory/{serialNumber}", tags=["Inventory"])
+async def delete_inventory_asset(
+    serialNumber: str,
+    controller: InventoryController = Depends(get_controller(InventoryController))
+):
+    """Delete an inventory asset by serial number"""
+    return await controller.delete_inventory_asset(serialNumber)
+
 @router.get("/category/asset-type-count", tags=["Category"])
 async def get_asset_type_count(
     controller: CategoryController = Depends(get_controller(CategoryController))

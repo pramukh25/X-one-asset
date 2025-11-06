@@ -6,7 +6,8 @@ from app.models.inventory import (
     InventoryAsset, 
     AssetSuggestion,
     UpdateCommissionStatusRequest,
-    UpdateCommissionStatusResponse
+    UpdateCommissionStatusResponse,
+    DeleteInventoryAssetResponse
 )
 import logging
 
@@ -95,4 +96,24 @@ class InventoryService:
             raise ve
         except Exception as e:
             logger.error(f"Error in update_commission_status service: {str(e)}")
+            raise
+
+    async def delete_inventory_asset(self, serial_number: str) -> DeleteInventoryAssetResponse:
+        try:
+            result = await self.inventory_data_layer.delete_inventory_asset(serial_number)
+            
+            response = DeleteInventoryAssetResponse(
+                serialNumber=result['serialNumber'],
+                assetType=result['assetType'],
+                message=result['message']
+            )
+            
+            logger.info(f"Successfully deleted asset: {serial_number}")
+            return response
+            
+        except ValueError as ve:
+            logger.warning(f"Asset not found: {str(ve)}")
+            raise ve
+        except Exception as e:
+            logger.error(f"Error in delete_inventory_asset service: {str(e)}")
             raise

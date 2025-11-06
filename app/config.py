@@ -39,7 +39,8 @@ class Settings(BaseSettings):
         "get_asset_type_count": "sp_get_asset_type_count",
         "create_asset_type_category": "sp_create_asset_type_category",
         "suggest_assets": "sp_suggest_assets",
-        "update_inventory_commission_status": "sp_update_inventory_commission_status"
+        "update_inventory_commission_status": "sp_update_inventory_commission_status",
+        "delete_inventory_asset": "sp_delete_inventory_asset"
     }
     
     class Config:

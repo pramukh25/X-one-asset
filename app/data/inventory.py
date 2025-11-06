@@ -99,3 +99,52 @@ class InventoryDataLayer:
         except Exception as e:
             logger.error(f"Error in update_commission_status data layer: {str(e)}")
             raise
+
+    async def delete_inventory_asset(self, serial_number: str) -> Dict[str, Any]:
+        try:
+            parameters = {
+                'p_serial_number': serial_number
+            }
+            
+            result = await execute_stored_procedure(
+                self.db,
+                procedure_name=self.sp_mapping["delete_inventory_asset"],
+                parameters=parameters,
+                fetch_all=True
+            )
+            
+            logger.info(f"SP returned result for delete inventory asset: {result}")
+
+            if not result or len(result) == 0:
+                logger.warning(f"No result returned for serial number: {serial_number}")
+                raise ValueError(f"Asset with serial number {serial_number} not found")
+
+            response_data = result[0] if isinstance(result, list) else result
+            
+            if isinstance(response_data, list) and len(response_data) > 0:
+                response_data = response_data[0]
+            
+            logger.info(f"Parsed response data: {response_data}")
+            
+            if response_data.get('error_code') == 'ASSET_NOT_FOUND':
+                error_msg = response_data.get('error_message', f'Asset with serial number {serial_number} not found')
+                logger.warning(f"Asset not found: {error_msg}")
+                raise ValueError(error_msg)
+            
+            if response_data.get('status') == 'SUCCESS':
+                logger.info(f"Successfully deleted asset with serial number: {serial_number}")
+                return {
+                    'serialNumber': response_data.get('serialNumber', serial_number),
+                    'assetType': response_data.get('assetType') or 'Unknown',
+                    'message': response_data.get('message', 'Asset deleted successfully'),
+                    'rowsDeleted': response_data.get('rowsDeleted', 0)
+                }
+            
+            logger.error(f"Unexpected SP response: {response_data}")
+            raise Exception("Unexpected response from stored procedure")
+            
+        except ValueError as ve:
+            raise ve
+        except Exception as e:
+            logger.error(f"Error in delete_inventory_asset data layer: {str(e)}")
+            raise

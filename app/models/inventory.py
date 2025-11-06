@@ -63,3 +63,11 @@ class UpdateCommissionStatusResponse(BaseModel):
     
     class Config:
         populate_by_name = True
+
+class DeleteInventoryAssetResponse(BaseModel):
+    serialNumber: str
+    assetType: str
+    message: str
+    
+    class Config:
+        populate_by_name = True

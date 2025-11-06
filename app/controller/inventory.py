@@ -90,3 +90,35 @@ class InventoryController:
                     "status": 500
                 }
             )
+
+    async def delete_inventory_asset(self, serial_number: str):
+        """Delete an inventory asset by serial number"""
+        try:
+            result = await self.inventory_service.delete_inventory_asset(serial_number)
+            
+            return api_response(
+                success=True,
+                message="Asset deleted successfully",
+                data=result.dict(),
+                status_code=200
+            )
+        
+        except ValueError as ve:
+            logger.warning(f"Asset not found: {str(ve)}")
+            return JSONResponse(
+                status_code=404,
+                content={
+                    "message": str(ve),
+                    "status": 400
+                }
+            )
+            
+        except Exception as e:
+            logger.error(f"Error in delete_inventory_asset controller: {str(e)}")
+            return JSONResponse(
+                status_code=500,
+                content={
+                    "message": "Internal server error occurred while deleting asset",
+                    "status": 500
+                }
+            )
