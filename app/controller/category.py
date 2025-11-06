@@ -1,4 +1,5 @@
 from fastapi import HTTPException, status
+from fastapi.responses import JSONResponse
 from app.service.category import CategoryService
 from app.models.category import CreateCategoryRequest
 from app.utils.helpers import api_response
@@ -43,10 +44,13 @@ class CategoryController:
         
         except ValueError as ve:
             logger.warning(f"Duplicate category error: {str(ve)}")
-            return {
-                "message": str(ve),
-                "status": 400
-            }
+            return JSONResponse(
+                status_code=400,
+                content={
+                    "message": str(ve),
+                    "status": 400
+                }
+            )
             
         except Exception as e:
             # Handle general errors - return 500 response directly
