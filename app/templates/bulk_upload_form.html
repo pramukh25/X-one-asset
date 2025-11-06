@@ -239,8 +239,9 @@
         const loadingDiv = document.getElementById('loading');
         const autocompleteDropdown = document.getElementById('autocomplete-dropdown');
 
-        // Store for user search results (NO debounce timer)
+        // Store for user and asset search results
         let currentUsers = [];
+        let currentAssets = [];
         let activeCell = null;
 
         const hot = new Handsontable(container, {
@@ -276,26 +277,28 @@
                 const row = selected[0][0];
                 const col = selected[0][1];
                 
-                // Only for Username column (column 0)
-                if (col === 0) {
-                    // Check if it's a character key (not arrow keys, enter, etc.)
+                // Username column (column 0) OR Serial Number column (column 12)
+                if (col === 0 || col === 12) {
                     const isCharacterKey = event.key.length === 1 || event.key === 'Backspace' || event.key === 'Delete';
                     
                     if (isCharacterKey) {
-                        // Wait a tiny bit for the character to be added to the editor
                         setTimeout(() => {
                             const editor = hot.getActiveEditor();
                             if (editor && editor.TEXTAREA) {
                                 const value = editor.TEXTAREA.value;
-                                console.log('Keystroke detected, current value:', value); // Debug
+                                console.log('Keystroke detected, current value:', value);
                                 
                                 if (value && value.trim().length > 0) {
-                                    searchUsers(value.trim(), row, col);
+                                    if (col === 0) {
+                                        searchUsers(value.trim(), row, col);
+                                    } else if (col === 12) {
+                                        searchAssets(value.trim(), row, col);
+                                    }
                                 } else {
                                     hideAutocomplete();
                                 }
                             }
-                        }, 50); // Small delay to let the character appear in the input
+                        }, 50);
                     }
                 }
             },
@@ -382,14 +385,14 @@
             autocompleteDropdown.innerHTML = '';
         }
 
-        // Auto-populate user data when selected - UPDATED COLUMN MAPPING
+        // Auto-populate user data when selected
         function selectUser(user, row) {
-            // NEW Column mapping (reordered):
+            // Column mapping:
             // 0: Username, 1: Employee Code, 2: Email, 3: Mobile Number, 4: Location
             // 5: Designation, 6: Division, 7: Department, 8: Reporting To, 9: Divisional Head
             
             hot.setDataAtCell([
-                [row, 0, user.username || ''],          // Username (now first)
+                [row, 0, user.username || ''],          // Username
                 [row, 1, user.employeeCode || ''],      // Employee Code
                 [row, 2, user.emailId || ''],           // Email
                 [row, 3, user.mobileNumber || ''],      // Mobile Number
@@ -398,11 +401,103 @@
                 [row, 6, user.division || ''],          // Division
                 [row, 7, user.department || ''],        // Department
                 [row, 8, user.reportingManager || ''],  // Reporting To
-                [row, 9, user.divisionalHead || '']     // Divisional Head (last before assets)
+                [row, 9, user.divisionalHead || '']     // Divisional Head
             ]);
 
             hideAutocomplete();
             showStatus(`✅ User details populated for ${user.username}`, 'success');
+        }
+
+        // ==================== ASSET AUTOCOMPLETE FUNCTIONS ====================
+
+        // Search assets via API - IMMEDIATE (NO DEBOUNCE)
+        async function searchAssets(query, row, column) {
+            try {
+                showAutocompleteLoading();
+                
+                console.log('Searching assets for:', query);
+                
+                const response = await fetch(`/api/v1/itsm/assets/suggest?serialNumber=${encodeURIComponent(query)}`);
+                const result = await response.json();
+
+                if (result.success && result.data && result.data.length > 0) {
+                    currentAssets = result.data;
+                    displayAssetAutocomplete(currentAssets, row, column);
+                } else {
+                    hideAutocomplete();
+                }
+            } catch (error) {
+                console.error('Error searching assets:', error);
+                hideAutocomplete();
+            }
+        }
+
+        // Display asset autocomplete dropdown
+        function displayAssetAutocomplete(assets, row, column) {
+            if (assets.length === 0) {
+                hideAutocomplete();
+                return;
+            }
+
+            const cellCoords = hot.getCell(row, column);
+            if (!cellCoords) return;
+
+            const rect = cellCoords.getBoundingClientRect();
+            
+            autocompleteDropdown.style.left = rect.left + 'px';
+            autocompleteDropdown.style.top = (rect.bottom + window.scrollY) + 'px';
+            autocompleteDropdown.style.minWidth = rect.width + 'px';
+
+            let html = '';
+            assets.forEach((asset, index) => {
+                html += `
+                    <div class="autocomplete-item" data-index="${index}">
+                        <div class="user-name">${asset.serialNumber || 'N/A'}</div>
+                        <div class="user-details">
+                            ${asset.assetType || ''} ${asset.assetType && asset.makeModel ? '•' : ''} ${asset.makeModel || ''} ${asset.makeModel && asset.location ? '•' : ''} ${asset.location || ''}
+                        </div>
+                    </div>
+                `;
+            });
+
+            autocompleteDropdown.innerHTML = html;
+            autocompleteDropdown.style.display = 'block';
+
+            autocompleteDropdown.querySelectorAll('.autocomplete-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    selectAsset(assets[index], row);
+                });
+            });
+        }
+
+        // Auto-populate asset data when selected
+        function selectAsset(asset, row) {
+            // Column mapping:
+            // 10: Asset Type, 11: Make/Model, 12: Serial Number, 13: Configuration
+            // 15: Purchase Date, 16: Warranty Start, 17: Warranty End
+            // Note: Location (col 4) can be overridden from asset if user hasn't filled it
+            
+            const updates = [
+                [row, 10, asset.assetType || ''],           // Asset Type
+                [row, 11, asset.makeModel || ''],           // Make/Model
+                [row, 12, asset.serialNumber || ''],        // Serial Number
+                [row, 13, asset.configuration || ''],       // Configuration
+                [row, 15, asset.purchaseDate || ''],        // Purchase Date
+                [row, 16, asset.warrantyStart || ''],       // Warranty Start
+                [row, 17, asset.warrantyEnd || '']          // Warranty End
+            ];
+            
+            // Only update location if it's empty
+            const currentLocation = hot.getDataAtCell(row, 4);
+            if (!currentLocation || currentLocation.trim() === '') {
+                updates.push([row, 4, asset.location || '']);  // Location
+            }
+            
+            hot.setDataAtCell(updates);
+
+            hideAutocomplete();
+            showStatus(`✅ Asset details populated for ${asset.serialNumber}`, 'success');
         }
 
         document.addEventListener('click', function(e) {
