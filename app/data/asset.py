@@ -110,17 +110,53 @@ class AssetDataLayer:
         return {"created": True}
     
     async def delete_asset(self, asset_data: Dict[str, Any]):
-        parameters = {
-            "p_employee_code": asset_data["employeeCode"],
-            "p_asset_type": asset_data["assetType"]
-        }
-        await execute_stored_procedure(
-            self.db,
-            procedure_name=self.sp_mapping["delete_asset"],
-            parameters=parameters,
-            fetch_all=False
-        )
-        return {"deleted": True}
+        try:
+            parameters = {
+                "p_employee_code": asset_data["employeeCode"],
+                "p_asset_type": asset_data["assetType"]
+            }
+            
+            result = await execute_stored_procedure(
+                self.db,
+                procedure_name=self.sp_mapping["delete_asset"],
+                parameters=parameters,
+                fetch_all=True
+            )
+            
+            logger.info(f"SP returned result for delete asset: {result}")
+            
+            if not result or len(result) == 0:
+                logger.warning(f"No result returned for employee: {asset_data['employeeCode']}, asset: {asset_data['assetType']}")
+                raise ValueError(f"Asset not found for employee {asset_data['employeeCode']} with asset type {asset_data['assetType']}")
+            
+            response_data = result[0] if isinstance(result, list) else result
+            if isinstance(response_data, list) and len(response_data) > 0:
+                response_data = response_data[0]
+            
+            logger.info(f"Parsed response data: {response_data}")
+            
+            if response_data.get('error_code') == 'ASSET_NOT_FOUND':
+                error_msg = response_data.get('error_message', 'Asset not found')
+                logger.warning(f"Asset not found: {error_msg}")
+                raise ValueError(error_msg)
+            
+            if response_data.get('status') == 'SUCCESS':
+                logger.info(f"Successfully deleted asset and moved to inventory")
+                return {
+                    'deleted': True,
+                    'employeeCode': response_data.get('employeeCode'),
+                    'assetType': response_data.get('assetType'),
+                    'serialNumber': response_data.get('serialNumber'),
+                    'message': response_data.get('message', 'Asset deleted and moved to inventory')
+                }
+            
+            return {"deleted": True}
+            
+        except ValueError as ve:
+            raise ve
+        except Exception as e:
+            logger.error(f"Error in delete_asset data layer: {str(e)}")
+            raise
     
     async def update_asset(self, asset_data: Dict[str, Any]):
         param_names = [

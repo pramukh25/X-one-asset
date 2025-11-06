@@ -55,9 +55,15 @@ class AssetService:
         return result
     
     async def delete_asset(self, asset: AssetDelete):
-        asset_dict = asset.dict()
-        result = await self.asset_data_layer.delete_asset(asset_dict)
-        return result
+        try:
+            asset_dict = asset.dict()
+            result = await self.asset_data_layer.delete_asset(asset_dict)
+            return result
+        except ValueError as ve:
+            raise ve
+        except Exception as e:
+            logger.error(f"Error in delete_asset service: {str(e)}")
+            raise
     
     async def update_asset(self, asset: AssetUpdate):
         asset_dict = asset.dict(exclude_unset=True)

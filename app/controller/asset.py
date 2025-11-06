@@ -1,5 +1,6 @@
 import logging
 from fastapi import HTTPException, status
+from fastapi.responses import JSONResponse
 from typing import List, Union
 from app.service.asset import AssetService
 from app.models.asset import AssetDownloadRequest, AssetRead, AssetFilter, AssetResponse, AssetErrorResponse
@@ -96,20 +97,27 @@ class AssetController:
             result = await self.asset_service.delete_asset(asset)
             return api_response(
                 success=True,
-                message="Asset deleted successfully",
-                data=asset.dict(),
+                message="Asset deleted and moved to inventory successfully",
+                data=result,
                 status_code=200
+            )
+        except ValueError as ve:
+            logger.warning(f"Asset not found: {str(ve)}")
+            return JSONResponse(
+                status_code=404,
+                content={
+                    "message": str(ve),
+                    "status": 400
+                }
             )
         except Exception as e:
             logger.error(f"Error in delete_asset: {str(e)}")
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=api_response(
-                    success=False,
-                    message="Internal server error occurred while deleting asset",
-                    error={"code": "INTERNAL_ERROR"},
-                    status_code=500
-                )
+            return JSONResponse(
+                status_code=500,
+                content={
+                    "message": "Internal server error occurred while deleting asset",
+                    "status": 500
+                }
             )
         
     async def update_asset(self, asset: AssetUpdate):
