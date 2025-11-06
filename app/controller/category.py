@@ -42,14 +42,11 @@ class CategoryController:
             )
         
         except ValueError as ve:
-            # Handle duplicate entry - return 409 response directly
             logger.warning(f"Duplicate category error: {str(ve)}")
-            return api_response(
-                success=False,
-                message=str(ve),
-                error={"code": "DUPLICATE_CATEGORY"},
-                status_code=409
-            )
+            return {
+                "message": str(ve),
+                "status": 400
+            }
             
         except Exception as e:
             # Handle general errors - return 500 response directly

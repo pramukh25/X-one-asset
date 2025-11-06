@@ -39,6 +39,12 @@ class CategoryDataLayer:
                 parameters=parameters,
                 fetch_all=True 
             )
+
+            logger.info(f"result of SP is here: {result}")
+            
+            if not result or len(result) == 0:
+                logger.warning(f"Empty result from SP - likely duplicate entry for: {asset_type}")
+                raise ValueError(f"Asset type {asset_type} already exists")
             
             if result and len(result) > 0:
                 last_result = result[-1] if isinstance(result, list) else result
@@ -46,7 +52,7 @@ class CategoryDataLayer:
                 if isinstance(last_result, dict):
                     if last_result.get('error_code') == 'DUPLICATE_ENTRY':
                         logger.warning(f"Duplicate asset type category: {asset_type}")
-                        raise ValueError(f"Duplicate entry: {last_result.get('error_message')}")
+                        raise ValueError(last_result.get('error_message', f"Asset type {asset_type} already exists"))
                     
                     if last_result.get('status') == 'SUCCESS':
                         logger.info(f"Created new asset type category: {asset_type}")

@@ -130,7 +130,7 @@ def api_response(
     resp = {
         "success": success,
         "message": message,
-        "statusCode": status_code,
+        "status": status_code,
     }
     if success:
         resp["data"] = data

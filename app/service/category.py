@@ -35,6 +35,15 @@ class CategoryService:
                 asset_type=request.assetType,
                 asset_count=asset_count
             )
+
+            logger.info(f"Service layer result: {result}")
+            
+            if not result or (isinstance(result, list) and len(result) == 0):
+                logger.error(f"Empty result from data layer for asset type: {request.assetType}")
+                raise ValueError(f"Asset type {request.assetType} already exists")
+
+            if isinstance(result, list):
+                result = result[0] if len(result) > 0 else {}
             
             return {
                 'assetType': result.get('assetType'),
