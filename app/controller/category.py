@@ -53,7 +53,6 @@ class CategoryController:
             )
             
         except Exception as e:
-            # Handle general errors - return 500 response directly
             logger.error(f"Error in create_asset_type_category controller: {str(e)}")
             return api_response(
                 success=False,

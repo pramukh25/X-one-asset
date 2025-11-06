@@ -53,7 +53,7 @@ async def search_azure_ad_users(query: str) -> List[Dict[str, Any]]:
                             'mobileNumber': user.get('mobilePhone') or '',
                             'emailId': user.get('mail') or '',
                             'divisionalHead': '',
-                            'reportingManager': reporting_manager  # New field
+                            'reportingManager': reporting_manager  
                         })
                 
                 logger.info(f"Found {len(transformed_users)} users for query: {query}")

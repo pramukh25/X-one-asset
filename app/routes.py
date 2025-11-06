@@ -11,7 +11,7 @@ from app.models.asset import AssetUpdate
 from app.models.asset import AssetDownloadRequest
 from app.models.asset import BulkUploadInitiateRequest, BulkUploadSubmitRequest
 from app.controller.inventory import InventoryController
-from app.models.inventory import InventoryFilter
+from app.models.inventory import InventoryFilter, UpdateCommissionStatusRequest
 from app.controller.asset_v2 import AssetV2Controller
 from app.models.asset_v2 import AssetV2Filter
 from app.controller.category import CategoryController
@@ -115,6 +115,14 @@ async def suggest_assets(
 ):
     """Search for uncommissioned assets by serial number (case-insensitive partial match)"""
     return await controller.suggest_assets(serialNumber)
+
+@router.put("/inventory/commission-status", tags=["Inventory"])
+async def update_commission_status(
+    request: UpdateCommissionStatusRequest,
+    controller: InventoryController = Depends(get_controller(InventoryController))
+):
+    """Update the commission status of an inventory asset by serial number"""
+    return await controller.update_commission_status(request)
 
 @router.get("/category/asset-type-count", tags=["Category"])
 async def get_asset_type_count(

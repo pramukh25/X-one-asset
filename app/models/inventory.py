@@ -48,3 +48,18 @@ class AssetSuggestion(BaseModel):
     class Config:
         populate_by_name = True
         from_attributes = True
+
+class UpdateCommissionStatusRequest(BaseModel):
+    serialNumber: str = Field(..., min_length=1, description="Serial number of the asset")
+    isCommissioned: bool = Field(..., description="Commission status (true/false)")
+    
+    class Config:
+        populate_by_name = True
+
+class UpdateCommissionStatusResponse(BaseModel):
+    serialNumber: str
+    isCommissioned: bool
+    message: str
+    
+    class Config:
+        populate_by_name = True

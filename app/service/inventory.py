@@ -1,6 +1,13 @@
 from typing import Optional, List, Dict, Any
 from app.data.inventory import InventoryDataLayer
-from app.models.inventory import InventoryFilter, InventoryDeviceType, InventoryAsset, AssetSuggestion
+from app.models.inventory import (
+    InventoryFilter, 
+    InventoryDeviceType, 
+    InventoryAsset, 
+    AssetSuggestion,
+    UpdateCommissionStatusRequest,
+    UpdateCommissionStatusResponse
+)
 import logging
 
 logger = logging.getLogger(__name__)
@@ -58,7 +65,6 @@ class InventoryService:
             
             assets = await self.inventory_data_layer.suggest_assets(serial_number.strip())
             
-            # Transform to AssetSuggestion model
             suggestions = [AssetSuggestion(**asset) for asset in assets]
             
             logger.info(f"Returning {len(suggestions)} asset suggestions for: {serial_number}")
@@ -66,4 +72,27 @@ class InventoryService:
             
         except Exception as e:
             logger.error(f"Error in suggest_assets service: {str(e)}")
+            raise
+
+    async def update_commission_status(self, request: UpdateCommissionStatusRequest) -> UpdateCommissionStatusResponse:
+        try:
+            result = await self.inventory_data_layer.update_commission_status(
+                serial_number=request.serialNumber,
+                is_commissioned=request.isCommissioned
+            )
+            
+            response = UpdateCommissionStatusResponse(
+                serialNumber=result['serialNumber'],
+                isCommissioned=result['isCommissioned'],
+                message=result['message']
+            )
+            
+            logger.info(f"Successfully updated commission status for {request.serialNumber}")
+            return response
+            
+        except ValueError as ve:
+            logger.warning(f"Asset not found: {str(ve)}")
+            raise ve
+        except Exception as e:
+            logger.error(f"Error in update_commission_status service: {str(e)}")
             raise

@@ -49,3 +49,53 @@ class InventoryDataLayer:
         except Exception as e:
             logger.error(f"Error in suggest_assets data layer: {str(e)}")
             raise
+
+    async def update_commission_status(self, serial_number: str, is_commissioned: bool) -> Dict[str, Any]:
+        try:
+            parameters = {
+                'p_serial_number': serial_number,
+                'p_is_commissioned': 1 if is_commissioned else 0
+            }
+            
+            result = await execute_stored_procedure(
+                self.db,
+                procedure_name=self.sp_mapping["update_inventory_commission_status"],
+                parameters=parameters,
+                fetch_all=True
+            )
+            
+            logger.info(f"SP returned result for update commission status: {result}")
+
+            if not result or len(result) == 0:
+                logger.warning(f"No result returned for serial number: {serial_number}")
+                raise ValueError(f"Asset with serial number {serial_number} not found")
+
+            response_data = result[0] if isinstance(result, list) else result
+            
+            if isinstance(response_data, list) and len(response_data) > 0:
+                response_data = response_data[0]
+            
+            logger.info(f"Parsed response data: {response_data}")
+
+            if response_data.get('error_code') == 'ASSET_NOT_FOUND':
+                error_msg = response_data.get('error_message', f'Asset with serial number {serial_number} not found')
+                logger.warning(f"Asset not found: {error_msg}")
+                raise ValueError(error_msg)
+            
+            if response_data.get('status') == 'SUCCESS':
+                logger.info(f"Successfully updated commission status for serial number: {serial_number}")
+                return {
+                    'serialNumber': response_data.get('serialNumber'),
+                    'isCommissioned': bool(response_data.get('isCommissioned')),
+                    'message': response_data.get('message', 'Commission status updated successfully'),
+                    'rowsAffected': response_data.get('rowsAffected', 0)
+                }
+            
+            logger.error(f"Unexpected SP response: {response_data}")
+            raise Exception("Unexpected response from stored procedure")
+            
+        except ValueError as ve:
+            raise ve
+        except Exception as e:
+            logger.error(f"Error in update_commission_status data layer: {str(e)}")
+            raise

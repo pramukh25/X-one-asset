@@ -1,7 +1,8 @@
 from typing import Optional
 from fastapi import HTTPException, status
+from fastapi.responses import JSONResponse
 from app.service.inventory import InventoryService
-from app.models.inventory import InventoryFilter
+from app.models.inventory import InventoryFilter, UpdateCommissionStatusRequest
 from app.utils.helpers import api_response
 import logging
 
@@ -56,4 +57,36 @@ class InventoryController:
                     error={"code": "INTERNAL_ERROR", "message": str(e)},
                     status_code=500
                 )
+            )
+
+    async def update_commission_status(self, request: UpdateCommissionStatusRequest):
+        """Update the commission status of an inventory asset"""
+        try:
+            result = await self.inventory_service.update_commission_status(request)
+            
+            return api_response(
+                success=True,
+                message="Commission status updated successfully",
+                data=result.dict(),
+                status_code=200
+            )
+        
+        except ValueError as ve:
+            logger.warning(f"Asset not found: {str(ve)}")
+            return JSONResponse(
+                status_code=404,
+                content={
+                    "message": str(ve),
+                    "status": 400
+                }
+            )
+            
+        except Exception as e:
+            logger.error(f"Error in update_commission_status controller: {str(e)}")
+            return JSONResponse(
+                status_code=500,
+                content={
+                    "message": "Internal server error occurred while updating commission status",
+                    "status": 500
+                }
             )
