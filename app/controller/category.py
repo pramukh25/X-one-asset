@@ -23,14 +23,11 @@ class CategoryController:
             
         except Exception as e:
             logger.error(f"Error in get_asset_type_count controller: {str(e)}")
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=api_response(
-                    success=False,
-                    message="Internal server error occurred while fetching asset type count",
-                    error={"code": "INTERNAL_ERROR"},
-                    status_code=500
-                )
+            return api_response(
+                success=False,
+                message="Internal server error occurred while fetching asset type count",
+                error={"code": "INTERNAL_ERROR", "details": str(e)},
+                status_code=500
             )
 
     async def create_asset_type_category(self, request: CreateCategoryRequest):
@@ -43,27 +40,23 @@ class CategoryController:
                 data=result,
                 status_code=200
             )
+        
+        except ValueError as ve:
+            # Handle duplicate entry - return 409 response directly
+            logger.warning(f"Duplicate category error: {str(ve)}")
+            return api_response(
+                success=False,
+                message=str(ve),
+                error={"code": "DUPLICATE_CATEGORY"},
+                status_code=409
+            )
             
         except Exception as e:
+            # Handle general errors - return 500 response directly
             logger.error(f"Error in create_asset_type_category controller: {str(e)}")
-            
-            if "Duplicate entry" in str(e):
-                raise HTTPException(
-                    status_code=status.HTTP_409_CONFLICT,
-                    detail=api_response(
-                        success=False,
-                        message="Asset type category already exists",
-                        error={"code": "DUPLICATE_CATEGORY"},
-                        status_code=409
-                    )
-                )
-            
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=api_response(
-                    success=False,
-                    message="Internal server error occurred while creating category",
-                    error={"code": "INTERNAL_ERROR"},
-                    status_code=500
-                )
+            return api_response(
+                success=False,
+                message="Internal server error occurred while creating category",
+                error={"code": "INTERNAL_ERROR", "details": str(e)},
+                status_code=500
             )

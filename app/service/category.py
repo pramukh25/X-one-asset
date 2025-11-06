@@ -37,11 +37,14 @@ class CategoryService:
             )
             
             return {
-                "assetType": request.assetType,
-                "assetCount": asset_count,
-                "message": "Category created successfully"
+                'assetType': result.get('assetType'),
+                'assetCount': result.get('assetCount'),
+                'message': result.get('message', 'Category created successfully')
             }
             
+        except ValueError as ve:
+            logger.warning(f"Duplicate category creation attempt: {str(ve)}")
+            raise ve
         except Exception as e:
             logger.error(f"Error in create_asset_type_category service: {str(e)}")
             raise

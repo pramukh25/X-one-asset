@@ -37,12 +37,25 @@ class CategoryDataLayer:
                 self.db,
                 procedure_name=self.sp_mapping["create_asset_type_category"],
                 parameters=parameters,
-                fetch_all=False
+                fetch_all=True 
             )
             
-            logger.info(f"Created new asset type category: {asset_type}")
+            if result and len(result) > 0:
+                last_result = result[-1] if isinstance(result, list) else result
+                
+                if isinstance(last_result, dict):
+                    if last_result.get('error_code') == 'DUPLICATE_ENTRY':
+                        logger.warning(f"Duplicate asset type category: {asset_type}")
+                        raise ValueError(f"Duplicate entry: {last_result.get('error_message')}")
+                    
+                    if last_result.get('status') == 'SUCCESS':
+                        logger.info(f"Created new asset type category: {asset_type}")
+                        return last_result
+            
             return result
             
+        except ValueError as ve:
+            raise ve
         except Exception as e:
             logger.error(f"Error in create_asset_type_category data layer: {str(e)}")
             raise
