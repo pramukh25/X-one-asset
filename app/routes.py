@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, FastAPI, Request, Query
 from fastapi.responses import HTMLResponse
-from typing import Optional
+from typing import Optional, Union, List
 from app.controller.asset import AssetController
 from app.models.asset import AssetFilter, AssetResponse
 from app.utils.helpers import get_db_connection, render_template
@@ -44,9 +44,18 @@ async def get_assets(
 
 @router.post("/asset/create", tags=["Assets"])
 async def create_asset(
-    asset: AssetCreate,
+    asset: Union[AssetCreate, List[AssetCreate]],
     controller: AssetController = Depends(get_controller(AssetController))
 ):
+    """
+    Create single or multiple assets from inventory.
+    
+    - **Single asset**: Send an object `{...}`
+    - **Multiple assets**: Send an array `[{...}, {...}]`
+    
+    Each asset's serial number is validated against inventory.
+    Successfully commissioned assets are removed from inventory and counts are decremented.
+    """
     return await controller.create_asset(asset)
 
 @router.delete("/asset/delete", tags=["Assets"])

@@ -1,6 +1,6 @@
 from datetime import datetime
-from typing import Optional, List
-from pydantic import BaseModel, Field, EmailStr
+from typing import Optional, List, Union
+from pydantic import BaseModel, Field, EmailStr, RootModel
 
 
 
@@ -87,6 +87,20 @@ class AssetCreate(BaseModel):
     divisionalHead: Optional[str] = None
     warrantyStart: Optional[str] = None
     warrantyEnd: Optional[str] = None
+
+
+class AssetCreateRequest(RootModel):
+    """Accepts either a single asset or a list of assets"""
+    root: Union[AssetCreate, List[AssetCreate]]
+
+
+class AssetCreateResponse(BaseModel):
+    """Response for asset creation with detailed results"""
+    success: bool = Field(..., description="Overall operation success")
+    message: str = Field(..., description="Operation message")
+    data: Optional[Union[dict, List[dict]]] = Field(None, description="Created asset(s) data")
+    errors: Optional[List[dict]] = Field(None, description="List of errors if any failed")
+    status_code: int = Field(..., description="HTTP status code")
 
 class AssetDelete(BaseModel):
     employeeCode: str

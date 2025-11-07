@@ -50,9 +50,57 @@ class AssetService:
             raise
 
     async def create_asset(self, asset: AssetCreate):
-        asset_dict = asset.dict(exclude_unset=True)
-        result = await self.asset_data_layer.create_asset(asset_dict)
-        return result
+        try:
+            asset_dict = asset.dict(exclude_unset=True)
+            result = await self.asset_data_layer.create_asset(asset_dict)
+            return result
+        except ValueError as ve:
+            raise ve
+        except Exception as e:
+            logger.error(f"Error in create_asset service: {str(e)}")
+            raise
+    
+    async def create_assets_batch(self, assets: List[AssetCreate]):
+        """
+        Create multiple assets from inventory with validation.
+        Returns detailed results for each asset.
+        """
+        results = {
+            'successful': [],
+            'failed': []
+        }
+        
+        for idx, asset in enumerate(assets):
+            try:
+                asset_dict = asset.dict(exclude_unset=True)
+                result = await self.asset_data_layer.create_asset(asset_dict)
+                results['successful'].append({
+                    'index': idx,
+                    'serialNumber': asset_dict.get('serialNumber'),
+                    'employeeCode': asset_dict.get('employeeCode'),
+                    'result': result
+                })
+                logger.info(f"Successfully created asset {idx + 1}/{len(assets)}: {asset_dict.get('serialNumber')}")
+            except ValueError as ve:
+                results['failed'].append({
+                    'index': idx,
+                    'serialNumber': asset_dict.get('serialNumber'),
+                    'employeeCode': asset_dict.get('employeeCode'),
+                    'error': str(ve),
+                    'errorCode': 'SERIAL_NOT_FOUND'
+                })
+                logger.warning(f"Failed to create asset {idx + 1}/{len(assets)}: {str(ve)}")
+            except Exception as e:
+                results['failed'].append({
+                    'index': idx,
+                    'serialNumber': asset_dict.get('serialNumber'),
+                    'employeeCode': asset_dict.get('employeeCode'),
+                    'error': str(e),
+                    'errorCode': 'INTERNAL_ERROR'
+                })
+                logger.error(f"Error creating asset {idx + 1}/{len(assets)}: {str(e)}")
+        
+        return results
     
     async def delete_asset(self, asset: AssetDelete):
         try:

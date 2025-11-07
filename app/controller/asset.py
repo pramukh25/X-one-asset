@@ -3,9 +3,8 @@ from fastapi import HTTPException, status
 from fastapi.responses import JSONResponse
 from typing import List, Union
 from app.service.asset import AssetService
-from app.models.asset import AssetDownloadRequest, AssetRead, AssetFilter, AssetResponse, AssetErrorResponse
+from app.models.asset import AssetDownloadRequest, AssetRead, AssetFilter, AssetResponse, AssetErrorResponse, AssetCreate
 from app.utils.helpers import api_response
-from app.models.asset import AssetCreate
 from app.models.asset import AssetDelete
 from app.models.asset import AssetUpdate
 from app.utils.graph_client import graph_client
@@ -71,20 +70,108 @@ class AssetController:
                 )
             )
     
-    async def create_asset(self, asset: AssetCreate):
+    async def create_asset(self, assets: Union[AssetCreate, List[AssetCreate]]):
+        """
+        Create single or multiple assets from inventory.
+        Validates each serial number against inventory and decrements counts.
+        """
         try:
-            await self.asset_service.create_asset(asset)
-            return api_response(
-                success=True,
-                message="Asset created successfully",
-                data=asset.dict(exclude_unset=True),
-                status_code=200
+            is_batch = isinstance(assets, list)
+            
+            if is_batch:
+                if len(assets) == 0:
+                    return JSONResponse(
+                        status_code=400,
+                        content=api_response(
+                            success=False,
+                            message="Asset list cannot be empty",
+                            error={"code": "EMPTY_LIST"},
+                            status_code=400
+                        )
+                    )
+                
+                logger.info(f"Processing batch creation of {len(assets)} assets")
+                results = await self.asset_service.create_assets_batch(assets)
+                
+                successful_count = len(results['successful'])
+                failed_count = len(results['failed'])
+                
+                if successful_count > 0 and failed_count == 0:
+                    return api_response(
+                        success=True,
+                        message=f"Successfully commissioned {successful_count} asset(s) from inventory",
+                        data={
+                            'successful': results['successful'],
+                            'summary': {
+                                'total': len(assets),
+                                'successful': successful_count,
+                                'failed': failed_count
+                            }
+                        },
+                        status_code=200
+                    )
+                elif successful_count > 0 and failed_count > 0:
+                    return JSONResponse(
+                        status_code=200,  
+                        content=api_response(
+                            success=True,
+                            message=f"Partially completed: {successful_count} succeeded, {failed_count} failed",
+                            data={
+                                'successful': results['successful'],
+                                'failed': results['failed'],
+                                'summary': {
+                                    'total': len(assets),
+                                    'successful': successful_count,
+                                    'failed': failed_count
+                                }
+                            },
+                            status_code=200
+                        )
+                    )
+                else:
+                    return JSONResponse(
+                        status_code=400,
+                        content=api_response(
+                            success=False,
+                            message=f"All {failed_count} asset(s) failed to commission",
+                            error={
+                                "code": "BATCH_FAILED",
+                                "failed": results['failed'],
+                                'summary': {
+                                    'total': len(assets),
+                                    'successful': successful_count,
+                                    'failed': failed_count
+                                }
+                            },
+                            status_code=400
+                        )
+                    )
+            else:
+                logger.info(f"Processing single asset creation: {assets.serialNumber}")
+                result = await self.asset_service.create_asset(assets)
+                return api_response(
+                    success=True,
+                    message="Asset commissioned from inventory successfully",
+                    data=result,
+                    status_code=200
+                )
+                
+        except ValueError as ve:
+            logger.error(f"Validation error in create_asset: {str(ve)}")
+            return JSONResponse(
+                status_code=400,
+                content=api_response(
+                    success=False,
+                    message=str(ve),
+                    error={"code": "SERIAL_NOT_FOUND"},
+                    status_code=400
+                )
             )
         except Exception as e:
             logger.error(f"Error in create_asset: {str(e)}")
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=api_response(
+            return JSONResponse(
+                status_code=500,
+                content=api_response(
                     success=False,
                     message="Internal server error occurred while creating asset",
                     error={"code": "INTERNAL_ERROR"},
