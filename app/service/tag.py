@@ -17,54 +17,98 @@ class TagService:
     
     async def create_self_tag_request(self, tag_request: SelfTagRequest):
         """
-        Create a self-tag request and send notification email to IT team
+        Create a self-tag request:
+        1. Fetch inventory data using serial number
+        2. Merge with user data from UI
+        3. Insert into assets table with is_tagged=0
+        4. Send notification email to IT team
         """
         try:
             # Convert Pydantic model to dict
             tag_dict = tag_request.dict(exclude_unset=True, by_alias=False)
             
+            # Fetch inventory details using serial number
+            serial_number = tag_dict.get('serialNumber')
+            if not serial_number:
+                raise ValueError("Serial number is required")
+            
+            inventory_data = await self.tag_data_layer.get_inventory_details(serial_number)
+            
+            if not inventory_data:
+                raise ValueError(f"Serial number '{serial_number}' not found in inventory")
+            
+            # Merge inventory data with UI data
+            # UI data takes precedence over inventory data
+            merged_data = {
+                # From inventory
+                'configuration': inventory_data.get('configuration'),
+                'purchaseDate': inventory_data.get('purchase_date'),
+                'warrantyStart': inventory_data.get('warranty_start'),
+                'warrantyEnd': inventory_data.get('warranty_end'),
+                'location': inventory_data.get('location'),
+                
+                # Override with UI data (these take priority)
+                'assetType': tag_dict.get('assetType'),
+                'modelNumber': tag_dict.get('modelNumber'),
+                'serialNumber': tag_dict.get('serialNumber'),
+                'employeeCode': tag_dict.get('employeeCode'),
+                'username': tag_dict.get('username'),
+                'dateOfIssue': tag_dict.get('dateOfIssue'),
+                'designation': tag_dict.get('designation'),
+                'division': tag_dict.get('division'),
+                'department': tag_dict.get('department'),
+                'mobileNumber': tag_dict.get('mobileNumber'),
+                'mailId': tag_dict.get('mailId'),
+                'reportingTo': tag_dict.get('reportingTo'),
+                'divisionalHead': tag_dict.get('divisionalHead'),
+                'oldAssetId': tag_dict.get('oldAssetId'),
+                'newAssetId': tag_dict.get('newAssetId'),
+            }
+            
+            # If UI provided location, use that instead of inventory location
+            if tag_dict.get('location'):
+                merged_data['location'] = tag_dict.get('location')
+            
             # Insert into database with is_tagged=0
-            result = await self.tag_data_layer.create_tag_request(tag_dict)
+            result = await self.tag_data_layer.create_tag_request(merged_data)
             
             # Determine which IT email to use based on location
-            location = tag_dict.get('location', '').lower()
+            location = merged_data.get('location', '').lower()
             if 'bangalore' in location or 'bengaluru' in location:
                 it_email = settings.it_email_bangalore
             else:
                 it_email = settings.it_email_other
             
-            # Generate unique token for approve/reject links
-            employee_code = tag_dict.get('employeeCode', 'unknown')
-            serial_number = tag_dict.get('serialNumber', 'unknown')
-            token = generate_tag_token(employee_code, serial_number)
+            # Build approval/rejection URLs (no token required for mobile app integration)
+            employee_code = merged_data.get('employeeCode', 'unknown')
+            serial_number = merged_data.get('serialNumber', 'unknown')
             
-            # Build approval/rejection URLs
             base_url = f"http://{settings.host}:{settings.port}/api/v1/itsm"
-            approve_url = f"{base_url}/tag/approve?token={token}&employeeCode={employee_code}&serialNumber={serial_number}"
-            reject_url = f"{base_url}/tag/reject?token={token}&employeeCode={employee_code}&serialNumber={serial_number}"
+            approve_url = f"{base_url}/tag/approve?employeeCode={employee_code}&serialNumber={serial_number}"
+            reject_url = f"{base_url}/tag/reject?employeeCode={employee_code}&serialNumber={serial_number}"
             
-            # Prepare email template data
+            # Prepare email template data (use merged data)
             email_data = {
-                'employee_code': tag_dict.get('employeeCode'),
-                'serial_number': tag_dict.get('serialNumber'),
-                'username': tag_dict.get('username'),
-                'mail_id': tag_dict.get('mailId'),
-                'mobile_number': tag_dict.get('mobileNumber'),
-                'asset_type': tag_dict.get('assetType'),
-                'model_number': tag_dict.get('modelNumber'),
-                'configuration': tag_dict.get('configuration'),
-                'location': tag_dict.get('location'),
-                'designation': tag_dict.get('designation'),
-                'division': tag_dict.get('division'),
-                'department': tag_dict.get('department'),
-                'date_of_issue': tag_dict.get('dateOfIssue'),
-                'purchase_date': tag_dict.get('purchaseDate'),
-                'warranty_start': tag_dict.get('warrantyStart'),
-                'warranty_end': tag_dict.get('warrantyEnd'),
-                'reporting_to': tag_dict.get('reportingTo'),
-                'divisional_head': tag_dict.get('divisionalHead'),
-                'old_asset_id': tag_dict.get('oldAssetId'),
-                'new_asset_id': tag_dict.get('newAssetId'),
+                'employee_code': merged_data.get('employeeCode'),
+                'serial_number': merged_data.get('serialNumber'),
+                'username': merged_data.get('username'),
+                'mail_id': merged_data.get('mailId'),
+                'mobile_number': merged_data.get('mobileNumber'),
+                'asset_type': merged_data.get('assetType'),
+                'model_number': merged_data.get('modelNumber'),
+                'configuration': merged_data.get('configuration'),
+                'location': merged_data.get('location'),
+                'designation': merged_data.get('designation'),
+                'division': merged_data.get('division'),
+                'department': merged_data.get('department'),
+                'date_of_issue': merged_data.get('dateOfIssue'),
+                'purchase_date': merged_data.get('purchaseDate'),
+                'warranty_start': merged_data.get('warrantyStart'),
+                'warranty_end': merged_data.get('warrantyEnd'),
+                'reporting_to': merged_data.get('reportingTo'),
+                'divisional_head': merged_data.get('divisionalHead'),
+                'old_asset_id': merged_data.get('oldAssetId'),
+                'new_asset_id': merged_data.get('newAssetId'),
                 'approve_url': approve_url,
                 'reject_url': reject_url
             }
@@ -89,7 +133,9 @@ class TagService:
                 'employee_code': employee_code,
                 'serial_number': serial_number,
                 'notification_sent_to': it_email,
-                'location': tag_dict.get('location')
+                'location': merged_data.get('location'),
+                'inventory_data_fetched': True,
+                'asset_type': merged_data.get('assetType')
             }
             
         except Exception as e:

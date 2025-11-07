@@ -181,26 +181,26 @@ async def create_self_tag_request(
 
 @router.get("/tag/approve", tags=["Tag"], response_class=HTMLResponse)
 async def approve_tag_request(
-    token: str = Query(..., description="Unique token for this approval"),
     employeeCode: str = Query(..., description="Employee code"),
     serialNumber: str = Query(..., description="Serial number"),
     controller: TagController = Depends(get_controller(TagController))
 ):
     """
     Approve a self-tag request.
-    Called from email link. Sets is_tagged=1 and sends confirmation email to user.
+    No token required - simplified for mobile app integration.
+    Sets is_tagged=1, removes from inventory, decrements count, sends confirmation email.
     """
-    return await controller.approve_tag_request(employeeCode, serialNumber, token)
+    return await controller.approve_tag_request(employeeCode, serialNumber)
 
 @router.get("/tag/reject", tags=["Tag"], response_class=HTMLResponse)
 async def reject_tag_request(
-    token: str = Query(..., description="Unique token for this rejection"),
     employeeCode: str = Query(..., description="Employee code"),
     serialNumber: str = Query(..., description="Serial number"),
     controller: TagController = Depends(get_controller(TagController))
 ):
     """
     Reject a self-tag request.
-    Called from email link. Deletes the entry and sends rejection email to user.
+    No token required - simplified for mobile app integration.
+    Deletes the entry and sends rejection email to user.
     """
-    return await controller.reject_tag_request(employeeCode, serialNumber, token)
+    return await controller.reject_tag_request(employeeCode, serialNumber)

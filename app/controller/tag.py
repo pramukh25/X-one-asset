@@ -51,18 +51,12 @@ class TagController:
                 )
             )
     
-    async def approve_tag_request(self, employee_code: str, serial_number: str, token: str):
+    async def approve_tag_request(self, employee_code: str, serial_number: str):
         """
         Handle GET /tag/approve - Returns HTML page
+        No token validation for easier mobile app integration
         """
         try:
-            # Verify token
-            if not token or not token.startswith("TAG-"):
-                return HTMLResponse(
-                    content=self._generate_error_page("Invalid approval token"),
-                    status_code=400
-                )
-            
             result = await self.tag_service.approve_tag_request(employee_code, serial_number)
             
             # Return success HTML page
@@ -101,18 +95,12 @@ class TagController:
                 status_code=500
             )
     
-    async def reject_tag_request(self, employee_code: str, serial_number: str, token: str):
+    async def reject_tag_request(self, employee_code: str, serial_number: str):
         """
         Handle GET /tag/reject - Returns HTML page
+        No token validation for easier mobile app integration
         """
         try:
-            # Verify token
-            if not token or not token.startswith("TAG-"):
-                return HTMLResponse(
-                    content=self._generate_error_page("Invalid rejection token"),
-                    status_code=400
-                )
-            
             result = await self.tag_service.reject_tag_request(employee_code, serial_number)
             
             # Return success HTML page

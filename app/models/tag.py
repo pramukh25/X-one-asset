@@ -3,9 +3,14 @@ from typing import Optional
 
 
 class SelfTagRequest(BaseModel):
-    """Model for self-tagging asset request"""
+    """Model for self-tagging asset request - UI sends minimal data"""
+    # Required from UI
+    assetType: str = Field(..., alias="assetType", description="Type of asset (Laptop, Desktop, etc.)")
+    modelNumber: str = Field(..., alias="modelNumber", description="Model name/number")
+    serialNumber: str = Field(..., alias="serialNumber", description="Serial number to fetch from inventory")
+    
+    # User data from UI
     employeeCode: Optional[str] = Field(None, alias="employeeCode")
-    serialNumber: Optional[str] = Field(None, alias="serialNumber")
     username: Optional[str] = Field(None, alias="username")
     dateOfIssue: Optional[str] = Field(None, alias="dateOfIssue")
     location: Optional[str] = Field(None, alias="location")
@@ -14,16 +19,12 @@ class SelfTagRequest(BaseModel):
     department: Optional[str] = Field(None, alias="department")
     mobileNumber: Optional[str] = Field(None, alias="mobileNumber")
     mailId: Optional[str] = Field(None, alias="mailId")
-    assetType: Optional[str] = Field(None, alias="assetType")
-    oldAssetId: Optional[str] = Field(None, alias="oldAssetId")
-    newAssetId: Optional[str] = Field(None, alias="newAssetId")
-    purchaseDate: Optional[str] = Field(None, alias="purchaseDate")
-    modelNumber: Optional[str] = Field(None, alias="modelNumber")
-    configuration: Optional[str] = Field(None, alias="configuration")
     reportingTo: Optional[str] = Field(None, alias="reportingTo")
     divisionalHead: Optional[str] = Field(None, alias="divisionalHead")
-    warrantyStart: Optional[str] = Field(None, alias="warrantyStart")
-    warrantyEnd: Optional[str] = Field(None, alias="warrantyEnd")
+    
+    # Optional fields
+    oldAssetId: Optional[str] = Field(None, alias="oldAssetId")
+    newAssetId: Optional[str] = Field(None, alias="newAssetId")
 
     class Config:
         populate_by_name = True
