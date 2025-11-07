@@ -113,6 +113,9 @@
             border-radius: 5px;
             margin: 10px 0;
             display: none;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
         }
 
         .status.success {
@@ -543,9 +546,9 @@
             data.forEach(row => {
                 if (row.some(cell => cell && cell.trim() !== '')) {
                     assets.push({
-                        username: row[0] || null,              // Username (now index 0)
+                        username: row[0] || null,              // Username
                         employeeCode: row[1] || null,          // Employee Code
-                        emailId: row[2] || null,               // Email
+                        mailId: row[2] || null,                // Email (mapped to mailId)
                         mobileNumber: row[3] || null,          // Mobile Number
                         location: row[4] || null,              // Location
                         designation: row[5] || null,           // Designation
@@ -554,7 +557,7 @@
                         reportingTo: row[8] || null,           // Reporting To
                         divisionalHead: row[9] || null,        // Divisional Head
                         assetType: row[10] || null,            // Asset Type
-                        makeModel: row[11] || null,            // Make/Model
+                        modelNumber: row[11] || null,          // Make/Model (mapped to modelNumber)
                         serialNumber: row[12] || null,         // Serial Number
                         configuration: row[13] || null,        // Configuration
                         dateOfIssue: row[14] || null,          // Date of Issue
@@ -576,28 +579,51 @@
             statusDiv.style.display = 'none';
 
             try {
-                const response = await fetch('/api/v1/itsm/asset/bulk-upload/submit', {
+                // Call the /asset/create API with array of assets
+                const response = await fetch('/api/v1/itsm/asset/create', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify({
-                        requestId: '{{ request_id }}',
-                        assets: assets
-                    })
+                    body: JSON.stringify(assets)  // Send array directly
                 });
 
                 const result = await response.json();
                 loadingDiv.style.display = 'none';
 
-                if (result.success) {
-                    showStatus(`✅ Success! ${result.data.insertedCount} assets uploaded successfully`, 'success');
+                // Handle different response scenarios
+                if (response.status === 200) {
+                    // All assets commissioned successfully
+                    const successCount = result.data.summary.successful;
+                    showStatus(`✅ Success! All ${successCount} asset(s) commissioned from inventory successfully`, 'success');
                     setTimeout(() => {
-                        if (confirm('Assets uploaded successfully! Do you want to clear the form?')) {
+                        if (confirm('Assets commissioned successfully! Do you want to clear the form?')) {
                             clearAll();
                         }
                     }, 2000);
+                } else if (response.status === 207) {
+                    // Partial success (some succeeded, some failed)
+                    const summary = result.data.summary;
+                    const failedDetails = result.data.failed.map(f => 
+                        `Row ${f.index + 1}: ${f.serialNumber} - ${f.error}`
+                    ).join('\n');
+                    
+                    showStatus(
+                        `⚠️ Partial Success: ${summary.successful} succeeded, ${summary.failed} failed\n\nFailed Assets:\n${failedDetails}`,
+                        'error'
+                    );
+                    
+                    alert(`Partial Success:\n\n✅ ${summary.successful} assets commissioned successfully\n❌ ${summary.failed} assets failed\n\nFailed Assets:\n${failedDetails}\n\nSuccessful assets have been removed from inventory.`);
+                } else if (response.status === 404) {
+                    // All assets failed
+                    const failedDetails = result.error.failed.map(f => 
+                        `Row ${f.index + 1}: ${f.serialNumber} - ${f.error}`
+                    ).join('\n');
+                    
+                    showStatus(`❌ All assets failed to commission\n\n${failedDetails}`, 'error');
+                    alert(`All Assets Failed:\n\n${failedDetails}\n\nPlease check that serial numbers exist in inventory.`);
                 } else {
+                    // Other errors
                     showStatus('❌ Error: ' + result.message, 'error');
                 }
             } catch (error) {
