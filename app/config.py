@@ -9,6 +9,8 @@ class Settings(BaseSettings):
     port: int
 
     it_email: str
+    it_email_bangalore: str
+    it_email_other: str
 
     db_host: str
     db_port: int

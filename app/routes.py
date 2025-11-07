@@ -17,6 +17,8 @@ from app.models.asset_v2 import AssetV2Filter
 from app.controller.category import CategoryController
 from app.models.category import CreateCategoryRequest
 from app.controller.azure_user import AzureUserController
+from app.controller.tag import TagController
+from app.models.tag import SelfTagRequest
 
 router = APIRouter()
 
@@ -161,5 +163,44 @@ async def suggest_users(
     name: str,
     controller: AzureUserController = Depends(get_controller(AzureUserController))
 ):
-    """Search Azure AD users by name substring"""
+    """Search for Azure AD users by name"""
     return await controller.suggest_users(name)
+
+# ==================== TAG (SELF-TAG) ROUTES ====================
+
+@router.post("/tag/self-tag", tags=["Tag"])
+async def create_self_tag_request(
+    request: SelfTagRequest,
+    controller: TagController = Depends(get_controller(TagController))
+):
+    """
+    Create a self-tag asset request.
+    User submits asset details, IT team gets notified via email for approval.
+    """
+    return await controller.create_self_tag_request(request)
+
+@router.get("/tag/approve", tags=["Tag"], response_class=HTMLResponse)
+async def approve_tag_request(
+    token: str = Query(..., description="Unique token for this approval"),
+    employeeCode: str = Query(..., description="Employee code"),
+    serialNumber: str = Query(..., description="Serial number"),
+    controller: TagController = Depends(get_controller(TagController))
+):
+    """
+    Approve a self-tag request.
+    Called from email link. Sets is_tagged=1 and sends confirmation email to user.
+    """
+    return await controller.approve_tag_request(employeeCode, serialNumber, token)
+
+@router.get("/tag/reject", tags=["Tag"], response_class=HTMLResponse)
+async def reject_tag_request(
+    token: str = Query(..., description="Unique token for this rejection"),
+    employeeCode: str = Query(..., description="Employee code"),
+    serialNumber: str = Query(..., description="Serial number"),
+    controller: TagController = Depends(get_controller(TagController))
+):
+    """
+    Reject a self-tag request.
+    Called from email link. Deletes the entry and sends rejection email to user.
+    """
+    return await controller.reject_tag_request(employeeCode, serialNumber, token)

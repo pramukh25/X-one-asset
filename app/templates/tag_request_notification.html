@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background-color: #000000;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .content {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border: 1px solid #ddd;
+        }
+        .detail-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        .detail-table th {
+            background-color: #333;
+            color: white;
+            padding: 10px;
+            text-align: left;
+        }
+        .detail-table td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        .detail-table tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        .button-container {
+            text-align: center;
+            margin: 30px 0;
+        }
+        .button {
+            display: inline-block;
+            padding: 15px 30px;
+            margin: 0 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        .approve-btn {
+            background-color: #28a745;
+            color: white;
+        }
+        .approve-btn:hover {
+            background-color: #1e7e34;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .approve-btn:active {
+            background-color: #155724;
+            transform: scale(0.98);
+        }
+        .reject-btn {
+            background-color: #dc3545;
+            color: white;
+        }
+        .reject-btn:hover {
+            background-color: #c82333;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .reject-btn:active {
+            background-color: #bd2130;
+            transform: scale(0.98);
+        }
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏷️ Asset Self-Tagging Request</h1>
+        </div>
+        <div class="content">
+            <p><strong>Dear IT Team,</strong></p>
+            <p>A new asset self-tagging request has been submitted and requires your approval.</p>
+            
+            <h3>📋 Request Details:</h3>
+            <table class="detail-table">
+                <tr>
+                    <th>Field</th>
+                    <th>Value</th>
+                </tr>
+                {% if employee_code %}
+                <tr>
+                    <td><strong>Employee Code</strong></td>
+                    <td>{{ employee_code }}</td>
+                </tr>
+                {% endif %}
+                {% if username %}
+                <tr>
+                    <td><strong>Username</strong></td>
+                    <td>{{ username }}</td>
+                </tr>
+                {% endif %}
+                {% if mail_id %}
+                <tr>
+                    <td><strong>Email</strong></td>
+                    <td>{{ mail_id }}</td>
+                </tr>
+                {% endif %}
+                {% if mobile_number %}
+                <tr>
+                    <td><strong>Mobile Number</strong></td>
+                    <td>{{ mobile_number }}</td>
+                </tr>
+                {% endif %}
+                {% if serial_number %}
+                <tr>
+                    <td><strong>Serial Number</strong></td>
+                    <td>{{ serial_number }}</td>
+                </tr>
+                {% endif %}
+                {% if asset_type %}
+                <tr>
+                    <td><strong>Asset Type</strong></td>
+                    <td>{{ asset_type }}</td>
+                </tr>
+                {% endif %}
+                {% if model_number %}
+                <tr>
+                    <td><strong>Model Number</strong></td>
+                    <td>{{ model_number }}</td>
+                </tr>
+                {% endif %}
+                {% if configuration %}
+                <tr>
+                    <td><strong>Configuration</strong></td>
+                    <td>{{ configuration }}</td>
+                </tr>
+                {% endif %}
+                {% if location %}
+                <tr>
+                    <td><strong>Location</strong></td>
+                    <td>{{ location }}</td>
+                </tr>
+                {% endif %}
+                {% if designation %}
+                <tr>
+                    <td><strong>Designation</strong></td>
+                    <td>{{ designation }}</td>
+                </tr>
+                {% endif %}
+                {% if division %}
+                <tr>
+                    <td><strong>Division</strong></td>
+                    <td>{{ division }}</td>
+                </tr>
+                {% endif %}
+                {% if department %}
+                <tr>
+                    <td><strong>Department</strong></td>
+                    <td>{{ department }}</td>
+                </tr>
+                {% endif %}
+                {% if date_of_issue %}
+                <tr>
+                    <td><strong>Date of Issue</strong></td>
+                    <td>{{ date_of_issue }}</td>
+                </tr>
+                {% endif %}
+                {% if purchase_date %}
+                <tr>
+                    <td><strong>Purchase Date</strong></td>
+                    <td>{{ purchase_date }}</td>
+                </tr>
+                {% endif %}
+                {% if warranty_start %}
+                <tr>
+                    <td><strong>Warranty Start</strong></td>
+                    <td>{{ warranty_start }}</td>
+                </tr>
+                {% endif %}
+                {% if warranty_end %}
+                <tr>
+                    <td><strong>Warranty End</strong></td>
+                    <td>{{ warranty_end }}</td>
+                </tr>
+                {% endif %}
+                {% if reporting_to %}
+                <tr>
+                    <td><strong>Reporting To</strong></td>
+                    <td>{{ reporting_to }}</td>
+                </tr>
+                {% endif %}
+                {% if divisional_head %}
+                <tr>
+                    <td><strong>Divisional Head</strong></td>
+                    <td>{{ divisional_head }}</td>
+                </tr>
+                {% endif %}
+                {% if old_asset_id %}
+                <tr>
+                    <td><strong>Old Asset ID</strong></td>
+                    <td>{{ old_asset_id }}</td>
+                </tr>
+                {% endif %}
+                {% if new_asset_id %}
+                <tr>
+                    <td><strong>New Asset ID</strong></td>
+                    <td>{{ new_asset_id }}</td>
+                </tr>
+                {% endif %}
+            </table>
+
+            <div class="button-container">
+                <a href="{{ approve_url }}" class="button approve-btn">✅ Approve Request</a>
+                <a href="{{ reject_url }}" class="button reject-btn">❌ Reject Request</a>
+            </div>
+
+            <p style="color: #666; font-size: 14px; text-align: center;">
+                <em>Click the appropriate button above to approve or reject this request.</em>
+            </p>
+        </div>
+        <div class="footer">
+            <p>This is an automated email from Arche-ITSM Asset Management System</p>
+            <p>&copy; 2025 Arche Global. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

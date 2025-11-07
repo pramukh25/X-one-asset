@@ -197,6 +197,21 @@ def generate_request_id() -> str:
     return f"BU-{timestamp}-{unique_id}"
 
 
+def generate_tag_token(employee_code: str, serial_number: str) -> str:
+    """
+    Generate a unique token for tag approval/rejection.
+    Format: TAG-{employee_code}-{serial_number}-{timestamp}-{uuid}
+    """
+    import uuid
+    import hashlib
+    timestamp = datetime.now().strftime('%Y%m%d%H%M%S')
+    unique_id = str(uuid.uuid4())[:8]
+    # Create a hash to make it more secure
+    data = f"{employee_code}-{serial_number}-{timestamp}"
+    hash_suffix = hashlib.md5(data.encode()).hexdigest()[:8]
+    return f"TAG-{timestamp}-{unique_id}-{hash_suffix}"
+
+
 async def close_mysql_pool():
     global mysql_pool
     if mysql_pool:
