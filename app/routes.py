@@ -186,8 +186,6 @@ async def suggest_users(
     """Search for Azure AD users by name"""
     return await controller.suggest_users(name)
 
-# ==================== TAG (SELF-TAG) ROUTES ====================
-
 @router.post("/tag/self-tag", tags=["Tag"])
 async def create_self_tag_request(
     request: SelfTagRequest,
@@ -218,6 +216,36 @@ async def reject_tag_request(
     serialNumber: str = Query(..., description="Serial number"),
     controller: TagController = Depends(get_controller(TagController))
 ):
+    """
+    Reject a self-tag request.
+    No token required - simplified for mobile app integration.
+    Deletes the entry and sends rejection email to user.
+    """
+    return await controller.reject_tag_request(employeeCode, serialNumber)
+
+@router.post("/tag/approve_v1", tags=["Tag V1"])
+async def approve_tag_request_v1(
+    employeeCode: str = Query(..., description="Employee code"),
+    serialNumber: str = Query(..., description="Serial number"),
+    controller: TagController = Depends(get_controller(TagController))
+):
+    """
+    Approve a self-tag request - JSON response for mobile apps.
+    Sets is_tagged=1, removes from inventory, decrements count, sends confirmation email.
+    """
+    return await controller.approve_tag_request_v1(employeeCode, serialNumber)
+
+@router.post("/tag/reject_v1", tags=["Tag V1"])
+async def reject_tag_request_v1(
+    employeeCode: str = Query(..., description="Employee code"),
+    serialNumber: str = Query(..., description="Serial number"),
+    controller: TagController = Depends(get_controller(TagController))
+):
+    """
+    Reject a self-tag request - JSON response for mobile apps.
+    Deletes the entry and sends rejection email to user.
+    """
+    return await controller.reject_tag_request_v1(employeeCode, serialNumber)
     """
     Reject a self-tag request.
     No token required - simplified for mobile app integration.

@@ -498,3 +498,96 @@ class TagController:
         </body>
         </html>
         """
+
+
+    async def approve_tag_request_v1(self, employee_code: str, serial_number: str):
+        """
+        Approve tag request - Returns JSON for mobile apps
+        No token validation for easier mobile app integration
+        """
+        try:
+            result = await self.tag_service.approve_tag_request(employee_code, serial_number)
+            
+            return api_response(
+                success=True,
+                message="Asset tagging request approved successfully",
+                data={
+                    "employeeCode": employee_code,
+                    "serialNumber": serial_number,
+                    "assetType": result.get("assetType"),
+                    "approvedAt": datetime.now().isoformat(),
+                    "isTagged": True,
+                    "inventoryUpdated": True,
+                    "emailSent": True
+                },
+                status_code=200
+            )
+            
+        except ValueError as ve:
+            logger.error(f"Validation error in approve request v1: {str(ve)}")
+            return JSONResponse(
+                status_code=404,
+                content=api_response(
+                    success=False,
+                    message=str(ve),
+                    error={"code": "REQUEST_NOT_FOUND"},
+                    status_code=404
+                )
+            )
+            
+        except Exception as e:
+            logger.error(f"Error in approve request v1: {str(e)}")
+            return JSONResponse(
+                status_code=500,
+                content=api_response(
+                    success=False,
+                    message="Failed to approve asset tagging request",
+                    error={"code": "INTERNAL_ERROR", "message": str(e)},
+                    status_code=500
+                )
+            )
+
+    async def reject_tag_request_v1(self, employee_code: str, serial_number: str):
+        """
+        Reject tag request - Returns JSON for mobile apps
+        No token validation for easier mobile app integration
+        """
+        try:
+            result = await self.tag_service.reject_tag_request(employee_code, serial_number)
+            
+            return api_response(
+                success=True,
+                message="Asset tagging request rejected successfully",
+                data={
+                    "employeeCode": employee_code,
+                    "serialNumber": serial_number,
+                    "rejectedAt": datetime.now().isoformat(),
+                    "assetDeleted": True,
+                    "emailSent": True
+                },
+                status_code=200
+            )
+            
+        except ValueError as ve:
+            logger.error(f"Validation error in reject request v1: {str(ve)}")
+            return JSONResponse(
+                status_code=404,
+                content=api_response(
+                    success=False,
+                    message=str(ve),
+                    error={"code": "REQUEST_NOT_FOUND"},
+                    status_code=404
+                )
+            )
+            
+        except Exception as e:
+            logger.error(f"Error in reject request v1: {str(e)}")
+            return JSONResponse(
+                status_code=500,
+                content=api_response(
+                    success=False,
+                    message="Failed to reject asset tagging request",
+                    error={"code": "INTERNAL_ERROR", "message": str(e)},
+                    status_code=500
+                )
+            )
