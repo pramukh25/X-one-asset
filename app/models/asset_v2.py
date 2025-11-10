@@ -14,6 +14,7 @@ class AssetDetail(BaseModel):
     warrantyEnd: Optional[str] = None
     dateOfIssue: Optional[str] = None
     serialNumber: Optional[str] = None
+    isTagged: Optional[int] = None
 
 class EmployeeAssets(BaseModel):
     employeeCode: str

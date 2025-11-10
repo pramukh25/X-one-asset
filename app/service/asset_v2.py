@@ -49,7 +49,8 @@ class AssetV2Service:
                     'warrantyStart': item.get('warrantyStart'),
                     'warrantyEnd': item.get('warrantyEnd'),
                     'dateOfIssue': item.get('dateOfIssue'),
-                    'serialNumber': item.get('serialNumber')
+                    'serialNumber': item.get('serialNumber'),
+                    'isTagged': item.get('isTagged') 
                 }
                 
                 grouped_data[employee_code]['assets'].append(asset)
