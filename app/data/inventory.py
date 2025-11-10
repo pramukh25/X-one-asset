@@ -1,6 +1,7 @@
 from typing import Optional, Dict, Any, List
 from app.utils.helpers import execute_stored_procedure
 from app.config import settings
+import aiomysql
 import logging
 
 logger = logging.getLogger(__name__)
@@ -190,15 +191,51 @@ class InventoryDataLayer:
                 'p_is_commissioned': filters.get('isCommissioned')
             }
             
-            result = await execute_stored_procedure(
-                self.db,
-                procedure_name=self.sp_mapping["get_inventory_for_export"],
-                parameters=parameters,
-                fetch_all=True
-            )
+            logger.info(f"Calling get_inventory_for_export with parameters: {parameters}")
             
-            logger.info(f"Fetched {len(result)} inventory records for export")
-            return result
+            # Use direct query instead of stored procedure to test
+            cursor = await self.db.cursor(aiomysql.DictCursor)
+            try:
+                query = """
+                    SELECT 
+                        id,
+                        asset_type,
+                        make_model,
+                        configuration,
+                        serial_number,
+                        location,
+                        purchase_date,
+                        warranty_start,
+                        warranty_end,
+                        is_commissioned
+                    FROM inventory_table_dev
+                    WHERE 
+                        (%s IS NULL OR %s = '' OR asset_type = %s)
+                        AND (%s IS NULL OR %s = '' OR serial_number = %s)
+                        AND (%s IS NULL OR %s = '' OR location = %s)
+                        AND (%s IS NULL OR is_commissioned = %s)
+                    ORDER BY id
+                """
+                
+                param_values = [
+                    parameters['p_asset_type'], parameters['p_asset_type'], parameters['p_asset_type'],
+                    parameters['p_serial_number'], parameters['p_serial_number'], parameters['p_serial_number'],
+                    parameters['p_location'], parameters['p_location'], parameters['p_location'],
+                    parameters['p_is_commissioned'], parameters['p_is_commissioned']
+                ]
+                
+                logger.info(f"Executing direct query with params: {param_values}")
+                await cursor.execute(query, param_values)
+                result = await cursor.fetchall()
+                
+                logger.info(f"Raw result from query: {len(result)} records")
+                if result:
+                    logger.info(f"First record: {result[0]}")
+                
+                return result if result else []
+                
+            finally:
+                await cursor.close()
             
         except Exception as e:
             logger.error(f"Error in get_inventory_for_export data layer: {str(e)}")

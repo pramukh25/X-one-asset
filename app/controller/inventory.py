@@ -150,12 +150,12 @@ class InventoryController:
     async def download_inventory(self, request: InventoryDownloadRequest):
         """Generate and send CSV export of inventory data"""
         try:
-            await self.inventory_service.download_inventory(request)
+            result = await self.inventory_service.download_inventory(request)
             
             return api_response(
                 success=True,
-                message=f"Asset data exported and sent to {request.recipientEmail}",
-                data={"recipientEmail": request.recipientEmail},
+                message=f"Inventory Assets data exported and sent to {request.recipientEmail}",
+                data=result,
                 status_code=200
             )
             
@@ -165,8 +165,8 @@ class InventoryController:
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 detail=api_response(
                     success=False,
-                    message="Failed to generate and send inventory export",
-                    error={"code": "INTERNAL_ERROR", "message": str(e)},
+                    message="Failed to export and send inventory data",
+                    error={"code": "EXPORT_ERROR"},
                     status_code=500
                 )
             )

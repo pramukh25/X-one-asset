@@ -236,7 +236,7 @@ class AssetController:
             )
             return api_response(
                 success=True,
-                message=f"Asset data exported and sent to {request.recipientEmail}",
+                message=f"Tagged Assets data exported and sent to {request.recipientEmail}",
                 data=result,
                 status_code=200
             )

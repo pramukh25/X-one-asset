@@ -171,7 +171,14 @@ class InventoryService:
             
             inventory_data = await self.inventory_data_layer.get_inventory_for_export(filter_params)
             
+            logger.info(f"Retrieved {len(inventory_data)} inventory records for export")
+            if inventory_data and len(inventory_data) > 0:
+                logger.info(f"First record keys: {list(inventory_data[0].keys())}")
+                logger.info(f"First record sample: {inventory_data[0]}")
+            
             csv_content = generate_csv_from_inventory(inventory_data)
+            logger.info(f"CSV content length: {len(csv_content)} characters")
+            
             csv_base64 = csv_to_base64(csv_content)
             
             attachment = {
@@ -194,9 +201,13 @@ class InventoryService:
             )
             
             if not email_result.get("success"):
-                raise Exception(f"Failed to send email: {email_result.get('error')}")
+                raise Exception(f"Email sending failed: {email_result.get('error')}")
             
-            logger.info(f"Inventory export sent successfully to {request.recipientEmail} with {len(inventory_data)} records")
+            return {
+                "recordCount": len(inventory_data),
+                "sentTo": request.recipientEmail,
+                "exportedAt": datetime.now().isoformat()
+            }
             
         except Exception as e:
             logger.error(f"Error in download_inventory service: {str(e)}")
