@@ -103,8 +103,8 @@ class AssetCreateResponse(BaseModel):
     status_code: int = Field(..., description="HTTP status code")
 
 class AssetDelete(BaseModel):
-    employeeCode: str
-    assetType: str
+    """Model for deleting asset - requires only serial number"""
+    serialNumber: str = Field(..., description="Serial number of the asset to delete")
 
 class AssetUpdate(BaseModel):
     employeeCode: str

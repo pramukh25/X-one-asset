@@ -146,15 +146,17 @@ class AssetDataLayer:
             raise
     
     async def delete_asset(self, asset_data: Dict[str, Any]):
+        """
+        Delete asset by serial number and move to inventory
+        """
         try:
             parameters = {
-                "p_employee_code": asset_data["employeeCode"],
-                "p_asset_type": asset_data["assetType"]
+                "p_serial_number": asset_data["serialNumber"]
             }
             
             result = await execute_stored_procedure(
                 self.db,
-                procedure_name=self.sp_mapping["delete_asset"],
+                procedure_name=self.sp_mapping["delete_asset_by_serial"],
                 parameters=parameters,
                 fetch_all=True
             )
@@ -162,8 +164,8 @@ class AssetDataLayer:
             logger.info(f"SP returned result for delete asset: {result}")
             
             if not result or len(result) == 0:
-                logger.warning(f"No result returned for employee: {asset_data['employeeCode']}, asset: {asset_data['assetType']}")
-                raise ValueError(f"Asset not found for employee {asset_data['employeeCode']} with asset type {asset_data['assetType']}")
+                logger.warning(f"No result returned for serial number: {asset_data['serialNumber']}")
+                raise ValueError(f"Asset not found for serial number {asset_data['serialNumber']}")
             
             response_data = result[0] if isinstance(result, list) else result
             if isinstance(response_data, list) and len(response_data) > 0:
