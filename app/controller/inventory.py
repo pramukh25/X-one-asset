@@ -154,7 +154,7 @@ class InventoryController:
             
             return api_response(
                 success=True,
-                message="Inventory export has been sent to the specified email",
+                message=f"Asset data exported and sent to {request.recipientEmail}",
                 data={"recipientEmail": request.recipientEmail},
                 status_code=200
             )
