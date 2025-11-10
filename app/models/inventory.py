@@ -28,6 +28,13 @@ class InventoryDeviceType(BaseModel):
 class InventoryFilter(BaseModel):
     assetType: Optional[str] = None
 
+class InventoryDownloadRequest(BaseModel):
+    assetType: Optional[str] = None
+    serialNumber: Optional[str] = None
+    location: Optional[str] = None
+    isCommissioned: Optional[int] = None
+    recipientEmail: str
+
 class InventoryResponse(BaseModel):
     success: bool
     message: str

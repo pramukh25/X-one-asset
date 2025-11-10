@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .container {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            padding: 30px;
+            color: white;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+        .icon {
+            font-size: 50px;
+            margin-bottom: 10px;
+        }
+        .content {
+            background: white;
+            color: #333;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .info-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border-left: 4px solid #667eea;
+        }
+        .info-box p {
+            margin: 8px 0;
+            font-size: 14px;
+        }
+        .info-box strong {
+            color: #667eea;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        .attachment-icon {
+            font-size: 40px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="icon">📦</div>
+            <h1>ArcheOne - Inventory Export </h1>
+        </div>
+        
+        <div class="content">
+            <p style="font-size: 14px; margin-bottom: 15px;">
+                Hello,
+            </p>
+            
+            <p style="font-size: 14px; color: #666; margin-bottom: 15px;">
+                Your inventory data export has been generated successfully and is attached to this email.
+            </p>
+            
+            <div class="info-box">
+                <p><strong>Total Records:</strong> {{ record_count }}</p>
+                <p><strong>Export Date:</strong> {{ export_date }}</p>
+                <p><strong>File Format:</strong> CSV</p>
+                <p><strong>File Name:</strong> inventory_export.csv</p>
+            </div>
+            
+            <div style="text-align: center; margin: 25px 0;">
+                <div class="attachment-icon">📎</div>
+                <p style="font-size: 14px; color: #666;">
+                    The CSV file is attached to this email
+                </p>
+            </div>
+            
+            <div style="background: #fff3cd; padding: 15px; border-radius: 5px; border-left: 4px solid #ffc107; margin-top: 20px;">
+                <p style="margin: 0; font-size: 13px; color: #856404;">
+                    <strong>📌 Note:</strong> This export contains inventory data including asset types, serial numbers, locations, purchase dates, and warranty information.
+                </p>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>This is an automated email from Arche-ITSM</p>
+            <p>© 2025 Arche Global. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

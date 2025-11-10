@@ -2,7 +2,7 @@ from typing import Optional
 from fastapi import HTTPException, status
 from fastapi.responses import JSONResponse
 from app.service.inventory import InventoryService
-from app.models.inventory import InventoryFilter, UpdateCommissionStatusRequest
+from app.models.inventory import InventoryFilter, UpdateCommissionStatusRequest, InventoryDownloadRequest
 from app.utils.helpers import api_response
 import logging
 
@@ -121,4 +121,28 @@ class InventoryController:
                     "message": "Internal server error occurred while deleting asset",
                     "status": 500
                 }
+            )
+
+    async def download_inventory(self, request: InventoryDownloadRequest):
+        """Generate and send CSV export of inventory data"""
+        try:
+            await self.inventory_service.download_inventory(request)
+            
+            return api_response(
+                success=True,
+                message="Inventory export has been sent to the specified email",
+                data={"recipientEmail": request.recipientEmail},
+                status_code=200
+            )
+            
+        except Exception as e:
+            logger.error(f"Error in download_inventory controller: {str(e)}")
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=api_response(
+                    success=False,
+                    message="Failed to generate and send inventory export",
+                    error={"code": "INTERNAL_ERROR", "message": str(e)},
+                    status_code=500
+                )
             )

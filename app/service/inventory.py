@@ -7,8 +7,13 @@ from app.models.inventory import (
     AssetSuggestion,
     UpdateCommissionStatusRequest,
     UpdateCommissionStatusResponse,
-    DeleteInventoryAssetResponse
+    DeleteInventoryAssetResponse,
+    InventoryDownloadRequest
 )
+from app.utils.csv_generator import generate_csv_from_inventory, csv_to_base64
+from app.utils.helpers import render_template
+from app.utils.graph_client import graph_client
+from datetime import datetime
 import logging
 
 logger = logging.getLogger(__name__)
@@ -116,4 +121,48 @@ class InventoryService:
             raise ve
         except Exception as e:
             logger.error(f"Error in delete_inventory_asset service: {str(e)}")
+            raise
+
+    async def download_inventory(self, request: InventoryDownloadRequest):
+        try:
+            filters = {
+                'assetType': request.assetType,
+                'serialNumber': request.serialNumber,
+                'location': request.location,
+                'isCommissioned': request.isCommissioned
+            }
+            
+            filter_params = {k: v for k, v in filters.items() if v is not None and (not isinstance(v, str) or str(v).strip())}
+            
+            inventory_data = await self.inventory_data_layer.get_inventory_for_export(filter_params)
+            
+            csv_content = generate_csv_from_inventory(inventory_data)
+            csv_base64 = csv_to_base64(csv_content)
+            
+            attachment = {
+                "@odata.type": "#microsoft.graph.fileAttachment",
+                "name": "inventory_export.csv",
+                "contentBytes": csv_base64,
+                "contentType": "text/csv"
+            }
+            
+            email_body = render_template('inventory_download.html', {
+                'record_count': len(inventory_data),
+                'export_date': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+            })
+            
+            email_result = await graph_client.send_email(
+                to_email=request.recipientEmail,
+                subject="Inventory Export - Arche-ITSM",
+                body_html=email_body,
+                attachments=[attachment]
+            )
+            
+            if not email_result.get("success"):
+                raise Exception(f"Failed to send email: {email_result.get('error')}")
+            
+            logger.info(f"Inventory export sent successfully to {request.recipientEmail} with {len(inventory_data)} records")
+            
+        except Exception as e:
+            logger.error(f"Error in download_inventory service: {str(e)}")
             raise

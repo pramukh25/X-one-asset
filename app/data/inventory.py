@@ -148,3 +148,26 @@ class InventoryDataLayer:
         except Exception as e:
             logger.error(f"Error in delete_inventory_asset data layer: {str(e)}")
             raise
+
+    async def get_inventory_for_export(self, filters: Dict[str, Any]) -> List[Dict[str, Any]]:
+        try:
+            parameters = {
+                'p_asset_type': filters.get('assetType'),
+                'p_serial_number': filters.get('serialNumber'),
+                'p_location': filters.get('location'),
+                'p_is_commissioned': filters.get('isCommissioned')
+            }
+            
+            result = await execute_stored_procedure(
+                self.db,
+                procedure_name=self.sp_mapping["get_inventory_for_export"],
+                parameters=parameters,
+                fetch_all=True
+            )
+            
+            logger.info(f"Fetched {len(result)} inventory records for export")
+            return result
+            
+        except Exception as e:
+            logger.error(f"Error in get_inventory_for_export data layer: {str(e)}")
+            raise

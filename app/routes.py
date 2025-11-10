@@ -11,7 +11,7 @@ from app.models.asset import AssetUpdate
 from app.models.asset import AssetDownloadRequest
 from app.models.asset import BulkUploadInitiateRequest, BulkUploadSubmitRequest
 from app.controller.inventory import InventoryController
-from app.models.inventory import InventoryFilter, UpdateCommissionStatusRequest
+from app.models.inventory import InventoryFilter, UpdateCommissionStatusRequest, InventoryDownloadRequest
 from app.controller.asset_v2 import AssetV2Controller
 from app.models.asset_v2 import AssetV2Filter
 from app.controller.category import CategoryController
@@ -118,6 +118,13 @@ async def get_inventory(
     controller: InventoryController = Depends(get_controller(InventoryController))
 ):
     return await controller.get_inventory(filters)
+
+@router.post("/inventory/download", tags=["Inventory"])
+async def download_inventory(
+    request: InventoryDownloadRequest,
+    controller: InventoryController = Depends(get_controller(InventoryController))
+):
+    return await controller.download_inventory(request)
 
 @router.get("/assets/suggest", tags=["Inventory"])
 async def suggest_assets(
