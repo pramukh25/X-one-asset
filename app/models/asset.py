@@ -26,6 +26,7 @@ class AssetBase(BaseModel):
     divisionalHead: Optional[str] = Field(None, description="Divisional head")
     warrantyStart: Optional[str] = Field(None, description="Warranty start date")
     warrantyEnd: Optional[str] = Field(None, description="Warranty end date")
+    isTagged: Optional[int] = None
 
 
 class AssetFilter(BaseModel):
