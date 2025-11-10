@@ -1,4 +1,4 @@
-from typing import Optional, List, Dict, Any
+from typing import Optional, List, Dict, Any, Union
 from app.data.inventory import InventoryDataLayer
 from app.models.inventory import (
     InventoryFilter, 
@@ -8,7 +8,8 @@ from app.models.inventory import (
     UpdateCommissionStatusRequest,
     UpdateCommissionStatusResponse,
     DeleteInventoryAssetResponse,
-    InventoryDownloadRequest
+    InventoryDownloadRequest,
+    InventoryCreate
 )
 from app.utils.csv_generator import generate_csv_from_inventory, csv_to_base64
 from app.utils.helpers import render_template
@@ -62,6 +63,40 @@ class InventoryService:
             
         except Exception as e:
             logger.error(f"Error in get_inventory service: {str(e)}")
+            raise
+
+    async def create_inventory(self, inventory: Union[InventoryCreate, List[InventoryCreate]]) -> List[Dict[str, Any]]:
+        try:
+            inventories = [inventory] if isinstance(inventory, InventoryCreate) else inventory
+            
+            results = []
+            for idx, inv in enumerate(inventories):
+                try:
+                    inv_dict = inv.dict()
+                    result = await self.inventory_data_layer.create_inventory(inv_dict)
+                    
+                    results.append({
+                        'success': True,
+                        'serialNumber': inv.serialNumber,
+                        'assetType': inv.assetType,
+                        'message': 'Inventory item created successfully',
+                        'id': result.get('id')
+                    })
+                    
+                except Exception as e:
+                    results.append({
+                        'success': False,
+                        'serialNumber': inv.serialNumber,
+                        'assetType': inv.assetType,
+                        'message': str(e),
+                        'errorCode': 'CREATION_ERROR'
+                    })
+                    logger.error(f"Error creating inventory item {idx + 1}/{len(inventories)}: {str(e)}")
+            
+            return results
+            
+        except Exception as e:
+            logger.error(f"Error in create_inventory service: {str(e)}")
             raise
 
     async def suggest_assets(self, serial_number: str) -> List[AssetSuggestion]:

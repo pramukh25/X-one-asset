@@ -30,6 +30,38 @@ class InventoryDataLayer:
             logger.error(f"Error in get_inventory data layer: {str(e)}")
             raise
 
+    async def create_inventory(self, inventory_dict: Dict[str, Any]) -> Dict[str, Any]:
+        try:
+            parameters = {
+                'p_asset_type': inventory_dict.get('assetType'),
+                'p_make_model': inventory_dict.get('makeModel'),
+                'p_configuration': inventory_dict.get('configuration'),
+                'p_serial_number': inventory_dict.get('serialNumber'),
+                'p_location': inventory_dict.get('location'),
+                'p_purchase_date': inventory_dict.get('purchaseDate'),
+                'p_warranty_start': inventory_dict.get('warrantyStart'),
+                'p_warranty_end': inventory_dict.get('warrantyEnd'),
+                'p_is_commissioned': 1 if inventory_dict.get('isCommissioned') else 0
+            }
+            
+            result = await execute_stored_procedure(
+                self.db,
+                procedure_name=self.sp_mapping["create_inventory"],
+                parameters=parameters,
+                fetch_all=True
+            )
+            
+            logger.info(f"Created inventory item with serial number: {inventory_dict.get('serialNumber')}")
+            
+            if result and len(result) > 0:
+                return result[0] if isinstance(result[0], dict) else {'id': result[0]}
+            
+            return {'success': True}
+            
+        except Exception as e:
+            logger.error(f"Error in create_inventory data layer: {str(e)}")
+            raise
+
     async def suggest_assets(self, serial_number: str) -> List[Dict[str, Any]]:
         try:
             parameters = {

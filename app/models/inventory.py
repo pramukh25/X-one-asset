@@ -28,6 +28,17 @@ class InventoryDeviceType(BaseModel):
 class InventoryFilter(BaseModel):
     assetType: Optional[str] = None
 
+class InventoryCreate(BaseModel):
+    assetType: str = Field(..., min_length=1, description="Asset type")
+    makeModel: str = Field(..., min_length=1, description="Make and model")
+    configuration: Optional[str] = None
+    serialNumber: str = Field(..., min_length=1, description="Serial number")
+    location: str = Field(..., min_length=1, description="Location")
+    purchaseDate: Optional[date] = None
+    warrantyStart: Optional[date] = None
+    warrantyEnd: Optional[date] = None
+    isCommissioned: Optional[bool] = False
+
 class InventoryDownloadRequest(BaseModel):
     assetType: Optional[str] = None
     serialNumber: Optional[str] = None

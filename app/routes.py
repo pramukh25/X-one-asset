@@ -11,7 +11,7 @@ from app.models.asset import AssetUpdate
 from app.models.asset import AssetDownloadRequest
 from app.models.asset import BulkUploadInitiateRequest, BulkUploadSubmitRequest
 from app.controller.inventory import InventoryController
-from app.models.inventory import InventoryFilter, UpdateCommissionStatusRequest, InventoryDownloadRequest
+from app.models.inventory import InventoryFilter, UpdateCommissionStatusRequest, InventoryDownloadRequest, InventoryCreate
 from app.controller.asset_v2 import AssetV2Controller
 from app.models.asset_v2 import AssetV2Filter
 from app.controller.category import CategoryController
@@ -118,6 +118,19 @@ async def get_inventory(
     controller: InventoryController = Depends(get_controller(InventoryController))
 ):
     return await controller.get_inventory(filters)
+
+@router.post("/inventory/create", tags=["Inventory"])
+async def create_inventory(
+    inventory: Union[InventoryCreate, List[InventoryCreate]],
+    controller: InventoryController = Depends(get_controller(InventoryController))
+):
+    """
+    Add single or multiple inventory items.
+    
+    - **Single item**: Send an object `{...}`
+    - **Multiple items**: Send an array `[{...}, {...}]`
+    """
+    return await controller.create_inventory(inventory)
 
 @router.post("/inventory/download", tags=["Inventory"])
 async def download_inventory(

@@ -1,8 +1,8 @@
-from typing import Optional
+from typing import Optional, Union, List
 from fastapi import HTTPException, status
 from fastapi.responses import JSONResponse
 from app.service.inventory import InventoryService
-from app.models.inventory import InventoryFilter, UpdateCommissionStatusRequest, InventoryDownloadRequest
+from app.models.inventory import InventoryFilter, UpdateCommissionStatusRequest, InventoryDownloadRequest, InventoryCreate
 from app.utils.helpers import api_response
 import logging
 
@@ -35,6 +35,30 @@ class InventoryController:
                 )
             )
     
+    async def create_inventory(self, inventory: Union[InventoryCreate, List[InventoryCreate]]):
+        """Create single or multiple inventory items"""
+        try:
+            result = await self.inventory_service.create_inventory(inventory)
+            
+            return api_response(
+                success=True,
+                message="Inventory items created successfully",
+                data=result,
+                status_code=200
+            )
+            
+        except Exception as e:
+            logger.error(f"Error in create_inventory controller: {str(e)}")
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=api_response(
+                    success=False,
+                    message="Failed to create inventory items",
+                    error={"code": "INTERNAL_ERROR", "message": str(e)},
+                    status_code=500
+                )
+            )
+
     async def suggest_assets(self, serial_number: str):
         """Search for assets by serial number"""
         try:
