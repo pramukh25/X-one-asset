@@ -20,7 +20,7 @@ class AssetDataLayer:
             parameters = {}
             param_names = [
                 'p_employee_code', 'p_serial_number', 'p_username', 'p_location',
-                'p_designation', 'p_division', 'p_department', 'p_asset_type', 'p_model_number'
+                'p_designation', 'p_division', 'p_department', 'p_asset_type', 'p_model_number', 'p_is_tagged'
             ]
             
             for param in param_names:
@@ -36,11 +36,12 @@ class AssetDataLayer:
                     'division': 'p_division',
                     'department': 'p_department',
                     'assetType': 'p_asset_type',
-                    'modelNumber': 'p_model_number'
+                    'modelNumber': 'p_model_number',
+                    'isTagged': 'p_is_tagged'
                 }
                 
                 for filter_key, param_key in filter_mapping.items():
-                    if filter_key in filters and filters[filter_key]:
+                    if filter_key in filters and filters[filter_key] is not None:
                         parameters[param_key] = filters[filter_key]
             
             logger.info(f"Executing stored procedure with parameters: {parameters}")

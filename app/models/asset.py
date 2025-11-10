@@ -40,6 +40,7 @@ class AssetFilter(BaseModel):
     department: Optional[str] = Field(None, description="Filter by department")
     assetType: Optional[str] = Field(None, description="Filter by asset type")
     modelNumber: Optional[str] = Field(None, description="Filter by model number")
+    isTagged: Optional[int] = Field(None, description="Filter by tag status (0=untagged, 1=tagged)")
 
 
 class AssetRead(AssetBase):

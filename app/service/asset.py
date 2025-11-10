@@ -33,7 +33,8 @@ class AssetService:
             filter_dict = None
             if filters:
                 filter_dict = filters.dict(exclude_unset=True, exclude_none=True)
-                filter_dict = {k: v for k, v in filter_dict.items() if v and str(v).strip()}
+                filter_dict = {k: v for k, v in filter_dict.items() 
+                              if v is not None and (not isinstance(v, str) or str(v).strip())}
                 logger.info(f"Applied filters: {filter_dict}")
             
             assets_data = await self.asset_data_layer.get_assets(filters=filter_dict)
