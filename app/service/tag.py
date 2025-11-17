@@ -84,7 +84,7 @@ class TagService:
             serial_number = merged_data.get('serialNumber', 'unknown')
             
             #base_url = f"http://{settings.host}:{settings.port}/api/v1/itsm"
-            base_url = f"http://{settings.base_url}/api/v1/itsm"
+            base_url = f"{settings.base_url}/api/v1/itsm"
             approve_url = f"{base_url}/tag/approve?employeeCode={employee_code}&serialNumber={serial_number}"
             reject_url = f"{base_url}/tag/reject?employeeCode={employee_code}&serialNumber={serial_number}"
             
