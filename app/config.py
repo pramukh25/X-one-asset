@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     debug: bool
     host: str
     port: int
+    base_url: str  
 
     it_email: str
     it_email_bangalore: str
