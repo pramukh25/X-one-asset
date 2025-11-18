@@ -41,4 +41,4 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 include_routes(app)
 
 if __name__ == "__main__":
-    uvicorn.run("app.main:app", host="127.0.0.1", port=7012, reload=True, log_level="debug")
+    uvicorn.run("app.main:app", host="127.0.0.1", port=7012, log_level="debug")
