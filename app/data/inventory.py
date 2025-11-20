@@ -208,7 +208,7 @@ class InventoryDataLayer:
                         warranty_start,
                         warranty_end,
                         is_commissioned
-                    FROM inventory_table_dev
+                    FROM inventory_table
                     WHERE 
                         (%s IS NULL OR %s = '' OR asset_type = %s)
                         AND (%s IS NULL OR %s = '' OR serial_number = %s)

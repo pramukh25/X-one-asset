@@ -175,7 +175,7 @@ class TagDataLayer:
         try:
             query = """
                 SELECT COUNT(*) as count
-                FROM asset_register.inventory_table_dev
+                FROM asset_register.inventory_table
                 WHERE serial_number = %(serial_number)s
             """
             
@@ -201,7 +201,7 @@ class TagDataLayer:
                 SELECT 
                     id, asset_type, make_model, configuration, serial_number,
                     location, purchase_date, warranty_start, warranty_end, is_commissioned
-                FROM asset_register.inventory_table_dev
+                FROM asset_register.inventory_table
                 WHERE serial_number = %(serial_number)s
                 LIMIT 1
             """
@@ -224,7 +224,7 @@ class TagDataLayer:
         """
         try:
             query = """
-                DELETE FROM asset_register.inventory_table_dev
+                DELETE FROM asset_register.inventory_table
                 WHERE serial_number = %(serial_number)s
                 LIMIT 1
             """
