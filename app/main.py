@@ -31,6 +31,8 @@ app = FastAPI(
     title="Arche-ITSM",
     description="IT Service Management System",
     version="v1.0.0",
+    docs_url="/api/v1/itsm/docs",
+    openapi_url="/api/v1/itsm/openapi.json",
     lifespan=lifespan
 )
 
