@@ -12,3 +12,4 @@ class AzureUserResponse(BaseModel):
     emailId: str
     divisionalHead: str = ""
     reportingManager: str = ""
+    reportingManagerEmail: str = ""    
