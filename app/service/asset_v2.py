@@ -2,6 +2,7 @@ from typing import Optional, List, Dict, Any
 from app.data.asset_v2 import AssetV2DataLayer
 from app.models.asset_v2 import AssetV2Filter, EmployeeAssets, AssetDetail
 import logging
+import re
 
 logger = logging.getLogger(__name__)
 
@@ -11,7 +12,10 @@ class AssetV2Service:
 
     async def get_assets_by_employee(self, filters: Optional[AssetV2Filter] = None) -> List[EmployeeAssets]:
         try:
-            employee_code_filter = filters.employeeCode if filters and filters.employeeCode else None
+            employee_code_filter = None
+            if filters and filters.employeeCode:
+                match = re.search(r'(\d{4})$', filters.employeeCode.strip())
+                employee_code_filter = f"%{match.group(1)}" if match else None
             location_filter = filters.location if filters and filters.location else None  
         
             assets_data = await self.asset_v2_data_layer.get_assets_by_employee(
